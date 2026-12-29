@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="barrage_click">Tap to open a floating window</string>
+    <string name="barrage_recording">Hide message text while recording</string>
+    <string name="barrage_actions">Interaction and privacy</string>
+    <string name="barrage_area">Scrolling area</string>
+    <string name="barrage_area_edit">Drag the highlighted area to move it or a corner to resize</string>
+    <string name="barrage_area_landscape">Custom landscape area</string>
+    <string name="barrage_area_portrait">Custom portrait area</string>
+    <string name="barrage_area_size">Width %1$d%% · Height %2$d%% · Left %3$d%% · Top %4$d%%</string>
+    <string name="barrage_area_reset">Reset area</string>
+    <string-array name="barrage_area_actions">
+        <item>Move left</item>
+        <item>Move right</item>
+        <item>Move up</item>
+        <item>Move down</item>
+        <item>Increase width</item>
+        <item>Decrease width</item>
+        <item>Increase height</item>
+        <item>Decrease height</item>
+    </string-array>
+</resources>

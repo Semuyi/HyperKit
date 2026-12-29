@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="system_ui_summary">状态栏、通知、超级岛、控制中心等</string>
+    <string name="signals">移动信号</string>
+    <string name="more_signals">通话与漫游标志</string>
+    <string name="hide_slot">固定隐藏卡槽</string>
+    <string name="hide_empty">隐藏无卡占位</string>
+    <string name="hide_hd">隐藏 HD</string>
+    <string name="hide_volte">隐藏 VoLTE</string>
+    <string name="hide_vonr">隐藏 VoNR</string>
+    <string name="hide_vowifi">隐藏 Wi-Fi 通话</string>
+    <string name="roaming">缩小漫游标记</string>
+    <string name="wifi_speed">Wi-Fi 与网速</string>
+    <string name="wifi_standard">Wi-Fi 代数角标</string>
+    <string name="swap_network">互换 Wi-Fi 和移动信号</string>
+    <string name="wifi_style">Wi-Fi 图标</string>
+    <string name="speed">实时网速</string>
+    <string name="speed_lines">上传和下载分两行</string>
+    <string name="speed_interval">刷新间隔</string>
+    <string name="layout_section">显示与布局</string>
+    <string name="clock">时钟</string>
+    <string name="clock_format">时间格式</string>
+    <string name="clock_seconds">显示秒</string>
+    <string name="clock_date">日期与星期</string>
+    <string name="pad_hour">小时补零</string>
+    <string name="meridiem">上下午</string>
+    <string name="landscape">横屏时间</string>
+    <string name="font_group">时钟字体</string>
+    <string name="tabular">等宽数字</string>
+    <string name="clock_font">字体</string>
+    <string name="clock_weight">字重</string>
+    <string name="clock_size">字号</string>
+    <string name="island_clock">避让超级岛</string>
+    <string name="island_clock_summary">空间不足时收起日期和秒数，胶囊收起后恢复</string>
+    <string name="icons">状态图标</string>
+    <string name="alarm_window">临近响铃再显示闹钟</string>
+    <string name="combine_alerts">合并提醒图标</string>
+    <string name="combine_alerts_summary">按勿扰、静音、闹钟的顺序，仅显示优先级最高的一项</string>
+    <string name="icon_order">拖动图标排序</string>
+    <string name="reset_order">恢复默认顺序</string>
+    <string name="notification_count">通知图标上限</string>
+    <string name="screenshot">截图时隐藏状态栏</string>
+    <string name="contrast">随背景调整图标明暗</string>
+    <string name="order_section">从左到右</string>
+    <string name="network_speed">网速</string>
+    <string name="alarm_clock">闹钟</string>
+    <string name="location">定位</string>
+    <string name="bluetooth">蓝牙</string>
+    <string name="headset">耳机</string>
+    <string name="hotspot">热点</string>
+    <string name="zen">勿扰</string>
+    <string name="volume">静音</string>
+    <string name="airplane">飞行模式</string>
+    <string name="mobile">移动信号</string>
+    <string name="wifi">Wi-Fi</string>
+    <string name="vpn">VPN</string>
+    <string name="order_earlier">向前移动</string>
+    <string name="order_later">向后移动</string>
+    <string name="battery">电池</string>
+    <string name="battery_style">状态栏样式</string>
+    <string name="shade_battery">下拉时样式</string>
+    <string name="percent_sign">百分号</string>
+    <string name="hide_bolt">隐藏充电闪电</string>
+    <string name="power_group">电池读数</string>
+    <string name="power">充电功率</string>
+    <string name="power_summary">根据电池电压和电流估算，仅充电时显示</string>
+    <string name="temperature">电池温度</string>
+    <string name="current">充放电电流</string>
+    <string name="power_lines">分两行显示</string>
+
+    <string-array name="hide_slot">
+        <item>不隐藏</item>
+        <item>卡一</item>
+        <item>卡二</item>
+    </string-array>
+
+    <string-array name="wifi_standard">
+        <item>跟随系统</item>
+        <item>显示 5、6、7</item>
+        <item>隐藏</item>
+    </string-array>
+
+    <string-array name="wifi_style">
+        <item>跟随系统</item>
+        <item>紧凑</item>
+        <item>细弧线</item>
+        <item>粗弧线</item>
+    </string-array>
+
+    <string-array name="speed_interval">
+        <item>跟随系统</item>
+        <item>0.5 秒</item>
+        <item>1 秒</item>
+        <item>2 秒</item>
+        <item>3 秒</item>
+        <item>5 秒</item>
+        <item>8 秒</item>
+    </string-array>
+
+    <string-array name="clock_date">
+        <item>不显示</item>
+        <item>周二</item>
+        <item>12月29日</item>
+        <item>12月29日 周二</item>
+        <item>12/29</item>
+        <item>12/29 周二</item>
+        <item>2026-12-29</item>
+    </string-array>
+
+    <string-array name="meridiem">
+        <item>跟随系统</item>
+        <item>显示，使用 12 小时制</item>
+        <item>隐藏</item>
+    </string-array>
+
+    <string-array name="landscape">
+        <item>与竖屏相同</item>
+        <item>时分</item>
+        <item>时分秒</item>
+        <item>时分和星期</item>
+    </string-array>
+
+    <string-array name="clock_font">
+        <item>跟随系统</item>
+        <item>无衬线</item>
+        <item>衬线</item>
+        <item>等宽</item>
+        <item>窄体</item>
+        <item>圆体</item>
+    </string-array>
+
+    <string-array name="clock_weight">
+        <item>跟随系统</item>
+        <item>细体</item>
+        <item>常规</item>
+        <item>中等</item>
+        <item>粗体</item>
+    </string-array>
+
+    <string-array name="clock_size">
+        <item>跟随系统</item>
+        <item>小一号</item>
+        <item>小两号</item>
+        <item>大一号</item>
+        <item>大两号</item>
+    </string-array>
+
+    <string-array name="alarm_window">
+        <item>跟随系统</item>
+        <item>15 分钟内</item>
+        <item>30 分钟内</item>
+        <item>1 小时内</item>
+        <item>2 小时内</item>
+        <item>4 小时内</item>
+        <item>8 小时内</item>
+        <item>12 小时内</item>
+        <item>24 小时内</item>
+    </string-array>
+
+    <string-array name="notification_count">
+        <item>跟随系统</item>
+        <item>2 个</item>
+        <item>4 个</item>
+        <item>5 个</item>
+        <item>6 个</item>
+        <item>7 个</item>
+        <item>8 个</item>
+    </string-array>
+
+    <string-array name="battery_style">
+        <item>跟随系统</item>
+        <item>仅数字</item>
+        <item>数字在左侧</item>
+    </string-array>
+
+    <string-array name="shade_battery">
+        <item>跟随系统</item>
+        <item>仅数字</item>
+        <item>数字在左侧</item>
+        <item>数字在右侧</item>
+        <item>数字在内部</item>
+        <item>仅图形</item>
+        <item>与状态栏相同</item>
+    </string-array>
+
+    <string-array name="percent_sign">
+        <item>常规</item>
+        <item>隐藏</item>
+        <item>小号</item>
+        <item>上移</item>
+        <item>下移</item>
+    </string-array>
+
+    <string-array name="readings">
+        <item>不显示</item>
+        <item>始终显示</item>
+        <item>仅充电时</item>
+    </string-array>
+</resources>

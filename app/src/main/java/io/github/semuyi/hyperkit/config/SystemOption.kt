@@ -1,0 +1,62 @@
+package io.github.semuyi.hyperkit.config
+
+import android.content.SharedPreferences
+
+/** Zero always delegates to the stock implementation. Persist stable keys, never enum ordinals. */
+internal enum class SystemOption(val key: String) {
+    CLICK_WINDOW("shade_click_window"),
+    SLIDE_WINDOW("shade_slide_window"),
+    HIDE_CLEAR("shade_hide_clear"),
+    HIDE_SLOT("signal_hide_slot"),
+    HIDE_EMPTY("signal_hide_empty"),
+    HIDE_HD("signal_hide_hd"),
+    HIDE_VOLTE("signal_hide_volte"),
+    HIDE_VONR("signal_hide_vonr"),
+    HIDE_VOWIFI("signal_hide_vowifi"),
+    ROAMING("signal_roaming"),
+    WIFI_STANDARD("wifi_generation"),
+    SWAP_NETWORK("network_swap"),
+    WIFI_STYLE("wifi_style"),
+    SPEED_LINES("speed_two_lines"),
+    SPEED_INTERVAL("speed_interval"),
+    SECONDS("clock_seconds"),
+    DATE("clock_date"),
+    PAD_HOUR("clock_pad_hour"),
+    MERIDIEM("clock_ampm"),
+    LANDSCAPE("clock_landscape"),
+    TABULAR("clock_tabular"),
+    FONT("clock_font"),
+    WEIGHT("clock_weight"),
+    SIZE("clock_size"),
+    ALARM_WINDOW("icons_alarm_window"),
+    COMBINE_ALERTS("icons_combine_alerts"),
+    NOTIFICATION_COUNT("icons_notification_count"),
+    SCREENSHOT("icons_clean_shot"),
+    BATTERY_STYLE("battery_style"),
+    PERCENT_SIGN("battery_percent_sign"),
+    POWER("battery_power"),
+    TEMPERATURE("battery_temperature"),
+    CURRENT("battery_current"),
+    POWER_LINES("battery_two_lines"),
+    HIDE_BOLT("battery_hide_bolt"),
+    SHADE_BATTERY("battery_shade_style"),
+    CONTRAST("bar_contrast"),
+    ISLAND_CLOCK("island_clock"),
+    ISLAND_PROGRESS("island_progress"),
+    ISLAND_APPS("island_apps"),
+    ISLAND_FEEDBACK("island_feedback"),
+    TILE_COLUMNS("qs_columns"),
+    HIDE_EDIT("qs_hide_edit"),
+    HIDE_CARRIER("qs_hide_carrier"),
+    BRIGHTNESS("qs_brightness_percent"),
+    VOLUME("volume_percent"),
+    HIDE_UNLOCK_HINT("lock_hide_hint"),
+    HIDE_ZEN("lock_hide_zen"),
+    TORCH("lock_torch"),
+    BACK_EDGE("gesture_back_width"),
+    HANDLE_BACK("gesture_handle_back"),
+}
+
+internal const val ICON_ORDER = "status_icon_order"
+internal operator fun SharedPreferences.get(option: SystemOption) = getInt(option.key, 0)
+internal fun SharedPreferences.enabled(option: SystemOption) = this[option] != 0

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gestures">手势</string>
+    <string name="navigation_handle">全面屏手势</string>
+    <string name="handle_back">轻触底部横条返回</string>
+    <string name="gesture_framework">侧滑返回 · 系统框架</string>
+    <string name="edge_width">返回热区宽度</string>
+    <string-array name="edge_width">
+        <item>跟随系统</item>
+        <item>80%</item>
+        <item>60%</item>
+        <item>40%</item>
+    </string-array>
+</resources>

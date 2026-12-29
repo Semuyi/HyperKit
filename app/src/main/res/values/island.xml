@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="island">超级岛</string>
+    <string name="island_progress">进度通知上岛</string>
+    <string name="island_progress_summary">在胶囊中显示应用图标和进度百分比，完成后自动收起</string>
+    <string name="island_apps">扩展焦点通知</string>
+    <string name="island_apps_summary">让已有焦点通知但未提供胶囊样式的应用也能上岛</string>
+    <string name="island_touch">交互</string>
+    <string name="island_feedback">轻点胶囊时弹动并振动</string>
+
+</resources>

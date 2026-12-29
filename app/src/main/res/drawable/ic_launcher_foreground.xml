@@ -4,14 +4,10 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:pathData="M42,40H74M34,54H62M46,68H70"
-        android:strokeWidth="8"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round" />
-    <path
-        android:pathData="M32,40H32.01M74,54H74.01M36,68H36.01"
-        android:strokeWidth="8"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round" />
+    <!-- Center the 72-unit HK artwork in the adaptive icon layer. -->
+    <group android:translateX="18" android:translateY="18">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M15.5,18H25.5L23.8,31H33L34.7,18H44.9L43.2,31.2L53.4,18H63L48.4,36.1L59.4,54H47.9L41.9,40.9L40.2,54H30L31.7,41H22.5L20.8,54H11.2Z" />
+    </group>
 </vector>

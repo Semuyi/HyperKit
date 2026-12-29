@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="system_ui_summary">Status bar, notifications, island and more</string>
+    <string name="signals">Mobile signal</string>
+    <string name="more_signals">Call and roaming icons</string>
+    <string name="hide_slot">Hide a SIM slot</string>
+    <string name="hide_empty">Hide the no-SIM icon</string>
+    <string name="hide_hd">Hide HD</string>
+    <string name="hide_volte">Hide VoLTE</string>
+    <string name="hide_vonr">Hide VoNR</string>
+    <string name="hide_vowifi">Hide Wi-Fi calling</string>
+    <string name="roaming">Shrink the roaming indicator</string>
+    <string name="wifi_speed">Wi-Fi and network speed</string>
+    <string name="wifi_standard">Wi-Fi generation</string>
+    <string name="swap_network">Swap Wi-Fi and mobile signal</string>
+    <string name="wifi_style">Wi-Fi icon</string>
+    <string name="speed">Network speed</string>
+    <string name="speed_lines">Separate upload and download speeds</string>
+    <string name="speed_interval">Refresh interval</string>
+    <string name="layout_section">Display and layout</string>
+    <string name="clock">Clock</string>
+    <string name="clock_format">Time format</string>
+    <string name="clock_seconds">Show seconds</string>
+    <string name="clock_date">Date and weekday</string>
+    <string name="pad_hour">Pad hours with a zero</string>
+    <string name="meridiem">AM and PM</string>
+    <string name="landscape">Landscape format</string>
+    <string name="font_group">Clock font</string>
+    <string name="tabular">Tabular digits</string>
+    <string name="clock_font">Font</string>
+    <string name="clock_weight">Weight</string>
+    <string name="clock_size">Size</string>
+    <string name="island_clock">Make room for HyperIsland</string>
+    <string name="island_clock_summary">Hide the date and seconds when space is limited and restore them when the island shrinks</string>
+    <string name="icons">Status icons</string>
+    <string name="alarm_window">Show alarm when due</string>
+    <string name="combine_alerts">Combine alert icons</string>
+    <string name="combine_alerts_summary">Show one icon in order of priority, starting with Do Not Disturb, then Silent and Alarm</string>
+    <string name="icon_order">Reorder icons</string>
+    <string name="reset_order">Restore default order</string>
+    <string name="notification_count">Notification icon limit</string>
+    <string name="screenshot">Hide the status bar in screenshots</string>
+    <string name="contrast">Adapt icon colors to the background</string>
+    <string name="order_section">Left to right</string>
+    <string name="network_speed">Network speed</string>
+    <string name="alarm_clock">Alarm</string>
+    <string name="location">Location</string>
+    <string name="bluetooth">Bluetooth</string>
+    <string name="headset">Headphones</string>
+    <string name="hotspot">Hotspot</string>
+    <string name="zen">Do Not Disturb</string>
+    <string name="volume">Silent</string>
+    <string name="airplane">Airplane mode</string>
+    <string name="mobile">Mobile signal</string>
+    <string name="wifi">Wi-Fi</string>
+    <string name="vpn">VPN</string>
+    <string name="order_earlier">Move up</string>
+    <string name="order_later">Move down</string>
+    <string name="battery">Battery</string>
+    <string name="battery_style">Status bar style</string>
+    <string name="shade_battery">Panel style</string>
+    <string name="percent_sign">Percent sign</string>
+    <string name="hide_bolt">Hide the charging bolt</string>
+    <string name="power_group">Battery readings</string>
+    <string name="power">Charging power</string>
+    <string name="power_summary">Estimated from battery voltage and current while charging</string>
+    <string name="temperature">Temperature</string>
+    <string name="current">Battery current</string>
+    <string name="power_lines">Use two lines</string>
+
+    <string-array name="hide_slot">
+        <item>None</item>
+        <item>SIM 1</item>
+        <item>SIM 2</item>
+    </string-array>
+
+    <string-array name="wifi_standard">
+        <item>System default</item>
+        <item>Show 5, 6 or 7</item>
+        <item>Hide</item>
+    </string-array>
+
+    <string-array name="wifi_style">
+        <item>System default</item>
+        <item>Compact</item>
+        <item>Thin arcs</item>
+        <item>Thick arcs</item>
+    </string-array>
+
+    <string-array name="speed_interval">
+        <item>System default</item>
+        <item>0.5 s</item>
+        <item>1 s</item>
+        <item>2 s</item>
+        <item>3 s</item>
+        <item>5 s</item>
+        <item>8 s</item>
+    </string-array>
+
+    <string-array name="clock_date">
+        <item>Off</item>
+        <item>Tue</item>
+        <item>Dec 29</item>
+        <item>Dec 29 Tue</item>
+        <item>12/29</item>
+        <item>12/29 Tue</item>
+        <item>2026-12-29</item>
+    </string-array>
+
+    <string-array name="meridiem">
+        <item>System default</item>
+        <item>Show (12-hour)</item>
+        <item>Hide</item>
+    </string-array>
+
+    <string-array name="landscape">
+        <item>Same as portrait</item>
+        <item>Hours and minutes</item>
+        <item>Include seconds</item>
+        <item>Include weekday</item>
+    </string-array>
+
+    <string-array name="clock_font">
+        <item>System default</item>
+        <item>Sans serif</item>
+        <item>Serif</item>
+        <item>Monospace</item>
+        <item>Condensed</item>
+        <item>Rounded</item>
+    </string-array>
+
+    <string-array name="clock_weight">
+        <item>System default</item>
+        <item>Light</item>
+        <item>Regular</item>
+        <item>Medium</item>
+        <item>Bold</item>
+    </string-array>
+
+    <string-array name="clock_size">
+        <item>System default</item>
+        <item>Smaller</item>
+        <item>Smallest</item>
+        <item>Larger</item>
+        <item>Largest</item>
+    </string-array>
+
+    <string-array name="alarm_window">
+        <item>System default</item>
+        <item>Within 15 min</item>
+        <item>Within 30 min</item>
+        <item>Within 1 h</item>
+        <item>Within 2 h</item>
+        <item>Within 4 h</item>
+        <item>Within 8 h</item>
+        <item>Within 12 h</item>
+        <item>Within 24 h</item>
+    </string-array>
+
+    <string-array name="notification_count">
+        <item>System default</item>
+        <item>2</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+    </string-array>
+
+    <string-array name="battery_style">
+        <item>System default</item>
+        <item>Number only</item>
+        <item>Number on left</item>
+    </string-array>
+
+    <string-array name="shade_battery">
+        <item>System default</item>
+        <item>Number only</item>
+        <item>Number on left</item>
+        <item>Number on right</item>
+        <item>Number inside</item>
+        <item>Icon only</item>
+        <item>Same as status bar</item>
+    </string-array>
+
+    <string-array name="percent_sign">
+        <item>Normal</item>
+        <item>Hidden</item>
+        <item>Small</item>
+        <item>Raised</item>
+        <item>Lowered</item>
+    </string-array>
+
+    <string-array name="readings">
+        <item>Off</item>
+        <item>Always</item>
+        <item>While charging</item>
+    </string-array>
+</resources>

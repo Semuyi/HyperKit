@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">锁屏</string>
+    <string name="lock_hints">锁屏提示</string>
+    <string name="lock_unlock_hint">隐藏上滑解锁提示</string>
+    <string name="lock_zen">隐藏勿扰提示文字</string>
+    <string name="lock_shortcut">快捷操作</string>
+    <string name="lock_torch">进入手电筒调节界面时点亮</string>
+
+</resources>

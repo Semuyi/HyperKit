@@ -6,3 +6,9 @@ local.properties
 *.iml
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.dpapi
+*.lineage
+signing.properties
+keystore.properties

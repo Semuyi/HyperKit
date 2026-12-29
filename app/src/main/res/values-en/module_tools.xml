@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_features">Search features</string>
+    <string name="no_features">No matching features</string>
+    <string name="tools">Module management</string>
+    <string name="backup">Backup and restore</string>
+    <string name="backup_save">Export settings</string>
+    <string name="backup_open">Import settings</string>
+    <string name="backup_compare">Changes to apply (%1$d)</string>
+    <string name="backup_apply">Apply changes</string>
+    <string name="backup_same">Settings are already up to date</string>
+    <string name="backup_skips">Skipped</string>
+    <string name="backup_scopes">Unavailable scopes</string>
+    <string name="backup_packages">Apps not installed</string>
+    <string name="backup_obsolete">Unsupported settings</string>
+    <string name="backup_saved">Settings exported</string>
+    <string name="backup_applied">Restored %1$d settings</string>
+    <string name="backup_invalid">Choose a valid HyperKit backup</string>
+    <string name="backup_failed">Could not save settings</string>
+    <string name="backup_refresh">Available settings changed. Review the list again.</string>
+    <string name="backup_unavailable">Framework offline. Only local settings are available.</string>
+    <string name="backup_stock">System default</string>
+    <string name="value_on">On</string>
+    <string name="value_off">Off</string>
+    <string name="none_selected">None</string>
+    <string name="backup_name">HyperKit settings</string>
+    <string name="recovery">Fault protection</string>
+    <string name="auto_pause">Pause failing features</string>
+    <string name="paused">Paused</string>
+    <string name="retry_item">Retry this feature</string>
+    <string name="paused_none">No paused features</string>
+    <string name="gallery">Photo tools</string>
+    <string name="gallery_summary">Compare photos and copy camera settings</string>
+    <string name="photo_compare">Compare two photos</string>
+    <string name="photo_exif">Copy camera settings</string>
+</resources>

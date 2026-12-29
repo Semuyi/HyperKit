@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_pick_pair">Choose two photos</string>
+    <string name="photo_pick_one">Choose a photo</string>
+    <string name="photo_bad">Could not read the selected photos. Choose them again.</string>
+    <string name="photo_limit">Select one or two photos</string>
+    <string name="photo_empty">No camera settings available for this photo</string>
+    <string name="photo_focal">Focal length</string>
+    <string name="photo_fnumber">Aperture</string>
+    <string name="photo_time">Shutter speed</string>
+    <string name="photo_iso">ISO</string>
+    <string name="photo_copy">Copy selected settings</string>
+    <string name="photo_meta">Camera settings</string>
+    <string name="photo_reset">Reset zoom</string>
+    <string name="photo_number">Photo %1$d</string>
+    <string name="photo_zoom_in">Zoom in</string>
+    <string name="photo_zoom_out">Zoom out</string>
+    <string name="photo_compare_select">Pinch to zoom and drag to pan both photos</string>
+</resources>

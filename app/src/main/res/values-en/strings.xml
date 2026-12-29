@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="module_description">Customize HyperOS System UI and scrolling notifications, compare photos and copy camera settings</string>
+    <string name="status_connecting">Connecting to LSPosed…</string>
+    <string name="status_active">Module active</string>
+    <string name="status_active_summary">%1$s %2$s · API %3$d</string>
+    <string name="status_inactive">Module inactive</string>
+    <string name="status_inactive_summary">Enable HyperKit in LSPosed, then reopen this screen</string>
+    <string name="section_features">Features</string>
+    <string name="system_ui">System UI</string>
+    <string name="notifications">Notification shade</string>
+    <string name="section_window">Floating windows</string>
+    <string name="click_window">Open notifications in floating windows</string>
+    <string name="click_window_summary">Tap a notification in the shade to open it over the app you are using</string>
+    <string name="slide_window">Swipe down for more apps</string>
+    <string name="slide_window_summary">Drag the handle on a banner to open the app in a floating window</string>
+    <string name="hide_clear">Hide the Clear all button</string>
+    <string name="status_bar">Status bar</string>
+    <string name="data_sim_only">Show only the data SIM signal</string>
+    <string name="data_sim_only_summary">On dual SIM devices, show the signal for the SIM currently used for mobile data</string>
+    <string name="barrage">Scrolling notifications</string>
+    <string name="barrage_summary">Message length, scrolling speed and extra apps</string>
+    <string name="section_text">Text</string>
+    <string name="full_text">Show full messages</string>
+    <string name="full_text_summary">Remove the 11-character portrait and 31-character landscape limits</string>
+    <string name="limit_length">Limit message length</string>
+    <string name="limit_length_summary">The sender name counts toward the limit. Longer messages end with an ellipsis.</string>
+    <string name="max_portrait">Portrait limit</string>
+    <string name="max_landscape">Landscape limit</string>
+    <string name="length_value">%1$d characters</string>
+    <string name="length_range">Enter a number from %1$d to %2$d</string>
+    <string name="cancel">Cancel</string>
+    <string name="confirm">OK</string>
+    <string name="section_scroll">Scrolling</string>
+    <string name="steady_speed">Constant speed</string>
+    <string name="steady_speed_summary">Keep long messages at the same speed and let each one enter the screen before the next starts</string>
+    <string name="section_apps">Apps</string>
+    <string name="extra_apps">Extra apps</string>
+    <string name="extra_apps_summary">Add apps beyond those supported by HyperOS, such as WeChat, QQ and Messages</string>
+    <string name="extra_apps_count">%1$d</string>
+    <string name="search_apps">Search apps</string>
+    <string name="no_apps">No apps found</string>
+    <string name="back">Back</string>
+    <string name="about">About</string>
+    <string name="version_value">Version %1$s (%2$d)</string>
+    <string name="developers">Developers</string>
+    <string name="project">Project</string>
+    <string name="licenses">Open source licenses</string>
+
+</resources>

@@ -1,13 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">HyperDanmaku</string>
-    <string name="module_description">让澎湃 OS 的弹幕通知完整显示</string>
+    <string name="app_name" translatable="false">HyperKit</string>
+    <string name="module_description">自定义澎湃 OS 的系统界面和弹幕通知，提供照片对比与拍摄参数复制工具</string>
 
     <string name="status_connecting">正在连接 LSPosed…</string>
     <string name="status_active">模块已激活</string>
     <string name="status_active_summary">%1$s %2$s · API %3$d</string>
     <string name="status_inactive">模块未激活</string>
     <string name="status_inactive_summary">请在 LSPosed 中启用本模块，然后重新打开此页面</string>
+
+    <string name="section_features">功能</string>
+    <string name="system_ui">系统界面</string>
+    <string name="notifications">通知中心</string>
+    <string name="section_window">小窗</string>
+    <string name="click_window">点击通知以小窗打开</string>
+    <string name="click_window_summary">使用应用时，点击通知栏里的消息会在当前应用上方打开小窗</string>
+    <string name="slide_window">更多应用支持下拉小窗</string>
+    <string name="slide_window_summary">下拉悬浮通知的操作杆即可打开小窗</string>
+    <string name="hide_clear">隐藏一键清除按钮</string>
+    <string name="status_bar">状态栏</string>
+    <string name="data_sim_only">仅显示上网卡信号</string>
+    <string name="data_sim_only_summary">双卡时隐藏另一张卡的信号图标，切换上网卡后自动更新</string>
+    <string name="barrage">弹幕通知</string>
+    <string name="barrage_summary">文字长度、滚动速度和扩展应用</string>
 
     <string name="section_text">文字</string>
     <string name="full_text">完整显示</string>

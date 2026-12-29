@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="barrage_click">点击弹幕直接开小窗</string>
+    <string name="barrage_recording">录屏时隐藏弹幕正文</string>
+    <string name="barrage_actions">交互与隐私</string>
+    <string name="barrage_area">弹幕显示区域</string>
+    <string name="barrage_area_edit">拖动蓝色区域移动位置，拖动四角调整大小</string>
+    <string name="barrage_area_landscape">自定义横屏区域</string>
+    <string name="barrage_area_portrait">自定义竖屏区域</string>
+    <string name="barrage_area_size">宽 %1$d%%　高 %2$d%%　距左 %3$d%%　距顶 %4$d%%</string>
+    <string name="barrage_area_reset">恢复默认区域</string>
+    <string-array name="barrage_area_actions">
+        <item>向左移动</item>
+        <item>向右移动</item>
+        <item>向上移动</item>
+        <item>向下移动</item>
+        <item>增大宽度</item>
+        <item>减小宽度</item>
+        <item>增大高度</item>
+        <item>减小高度</item>
+    </string-array>
+</resources>

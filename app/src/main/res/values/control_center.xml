@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_center">控制中心</string>
+    <string name="panel_layout">面板布局</string>
+    <string name="tile_columns">每行小磁贴数量</string>
+    <string name="hide_carrier">隐藏运营商名称</string>
+    <string name="hide_edit">隐藏编辑按钮</string>
+    <string name="sliders">亮度与音量</string>
+    <string name="slider_brightness">显示亮度百分比</string>
+    <string name="slider_volume">显示音量百分比</string>
+
+    <string-array name="tile_columns">
+        <item>跟随系统</item>
+        <item>3 个</item>
+        <item>5 个</item>
+        <item>6 个</item>
+    </string-array>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_center">Control Center</string>
+    <string name="panel_layout">Panel layout</string>
+    <string name="tile_columns">Small tiles per row</string>
+    <string name="hide_carrier">Hide carrier names</string>
+    <string name="hide_edit">Hide the edit button</string>
+    <string name="sliders">Brightness and volume</string>
+    <string name="slider_brightness">Show brightness percentage</string>
+    <string name="slider_volume">Show volume percentage</string>
+
+    <string-array name="tile_columns">
+        <item>System default</item>
+        <item>3</item>
+        <item>5</item>
+        <item>6</item>
+    </string-array>
+</resources>

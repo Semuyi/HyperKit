@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home">主页</string>
+    <string name="settings">设置</string>
+    <string name="appearance">外观</string>
+    <string name="color_scheme">主题</string>
+    <string name="bottom_bar">底栏样式</string>
+    <string name="language">语言</string>
+    <string name="general">通用</string>
+    <string name="swipe_back">全屏横滑返回</string>
+    <string name="page_transition">页面转场</string>
+    <string-array name="transition_styles">
+        <item>侧滑</item>
+        <item>从条目展开</item>
+    </string-array>
+
+    <string-array name="themes">
+        <item>跟随系统</item>
+        <item>浅色</item>
+        <item>深色</item>
+    </string-array>
+
+    <string-array name="navigation_styles">
+        <item>普通底栏</item>
+        <item>OS 4 悬浮底栏</item>
+    </string-array>
+
+    <string-array name="languages">
+        <item>跟随系统</item>
+        <item>简体中文</item>
+        <item>English</item>
+    </string-array>
+</resources>

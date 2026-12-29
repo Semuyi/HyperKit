@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gestures">Gestures</string>
+    <string name="navigation_handle">Gesture navigation</string>
+    <string name="handle_back">Tap the gesture bar to go back</string>
+    <string name="gesture_framework">Back gesture · System Framework</string>
+    <string name="edge_width">Edge width</string>
+    <string-array name="edge_width">
+        <item>System default</item>
+        <item>80%</item>
+        <item>60%</item>
+        <item>40%</item>
+    </string-array>
+</resources>

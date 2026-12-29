@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_tiles">Quick settings tiles</string>
+    <string name="tile_five_g">5G</string>
+    <string name="tile_sunlight">Sunlight mode</string>
+    <string name="tile_add_five_g">Add 5G tile</string>
+    <string name="tile_add_sunlight">Add sunlight mode tile</string>
+    <string name="tile_unavailable">Unable to switch. Check the module and System UI scope.</string>
+    <string name="tile_manual">Add this tile from the Control Center editor.</string>
+    <string name="tile_present">This tile is already in Control Center.</string>
+    <string name="tile_added">Tile added</string>
+
+</resources>

@@ -1,0 +1,140 @@
+package io.github.semuyi.hyperkit.hook.systemui
+
+import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
+import io.github.semuyi.hyperkit.config.SystemOption
+import io.github.semuyi.hyperkit.config.get
+import io.github.semuyi.hyperkit.hook.FeatureGuard
+import io.github.semuyi.hyperkit.hook.HookSpec
+import io.github.libxposed.api.XposedInterface.Chain
+import java.lang.reflect.Field
+import java.lang.reflect.Method
+import java.util.concurrent.ConcurrentHashMap
+
+internal const val UI = "com.android.systemui"
+internal const val SB = "$UI.statusbar"
+internal const val NOTIF = "$SB.notification"
+
+/** One instance per module generation. Only SystemUI objects survive a hot reload. */
+internal class UiRuntime(
+    val loader: ClassLoader,
+    val prefs: SharedPreferences,
+    private val report: (Throwable) -> Unit,
+) {
+    val hooks = mutableListOf<HookSpec>()
+    val main = Handler(Looper.getMainLooper())
+    private val changes = mutableListOf<(String?) -> Unit>()
+    private val cleanup = Disposables()
+    private val failures = ConcurrentHashMap.newKeySet<String>()
+    val guard = FeatureGuard(prefs, ::logOnce) { key -> main.post { refresh(key) } }
+    @Volatile var detached = false
+        private set
+
+    private val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        main.post { if (!detached) safely { refresh(guard.changed(key)) } }
+    }
+
+    operator fun get(option: SystemOption) = if (detached || guard.paused(option.key)) 0 else prefs[option]
+    fun on(option: SystemOption) = this[option] != 0
+
+    private fun logOnce(error: Throwable) {
+        val cause = error.cause ?: error
+        // A broken ROM-specific binding must not flood logcat on every frame.
+        if (failures.add("${cause.javaClass.name}:${cause.stackTrace.firstOrNull()}")) {
+            try {
+                report(error)
+            } catch (_: Throwable) {
+                // The module can be unloaded before the last frame callback.
+            }
+        }
+    }
+
+    fun safely(option: SystemOption, action: () -> Unit) {
+        if (!detached) guard.run(option.key, action = action)
+    }
+
+    fun safely(action: () -> Unit) {
+        try {
+            action()
+        } catch (e: Throwable) {
+            logOnce(e)
+        }
+    }
+
+    fun watch(vararg options: SystemOption, action: () -> Unit) {
+        val keys = options.map { it.key }
+        onChange {
+            if (it == null || it in keys) {
+                val option = options.singleOrNull()
+                // Restoring stock state must run even when the feature is paused.
+                if (option != null && on(option)) safely(option, action) else action()
+            }
+        }
+    }
+
+    fun onChange(action: (String?) -> Unit) { changes += action }
+    fun onDispose(action: () -> Unit) = cleanup.add {
+        if (main.looper.isCurrentThread) safely(action) else main.post { safely(action) }
+    }
+
+    fun start() {
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        main.post { refresh(null) }
+    }
+
+    private fun refresh(key: String?) {
+        if (!detached) changes.forEach { safely { it(key) } }
+    }
+
+    fun stop() {
+        detached = true
+        safely { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+        main.removeCallbacksAndMessages(null)
+        val dispose = Runnable { safely { cleanup.close() } }
+        if (main.looper.isCurrentThread) dispose.run() else main.postAtFrontOfQueue(dispose)
+    }
+
+    fun method(type: String, name: String, count: Int? = null): Method =
+        loader.loadClass(type).declaredMethods.single {
+            it.name == name && (count == null || it.parameterCount == count)
+        }.apply { isAccessible = true }
+
+    fun spec(target: Method, action: (Chain) -> Any?): HookSpec {
+        val key = "systemui.${target.declaringClass.name}.${target.name}.${target.parameterCount}"
+        return HookSpec(key, target) { chain ->
+            if (detached) chain.proceed() else action(chain)
+        }
+    }
+
+    fun hook(target: Method, action: (Chain) -> Any?) { hooks += spec(target, action) }
+
+    fun hook(type: String, name: String, count: Int? = null, action: (Chain) -> Any?) {
+        safely { hook(method(type, name, count), action) }
+    }
+
+    fun after(type: String, name: String, count: Int? = null, action: (Chain) -> Unit) {
+        hook(type, name, count) { chain ->
+            val result = chain.proceed()
+            safely { action(chain) }
+            result
+        }
+    }
+}
+
+private val fields = ConcurrentHashMap<Pair<Class<*>, String>, Field>()
+private fun Any.field(name: String): Field = fields.getOrPut(javaClass to name) {
+    var type: Class<*>? = javaClass
+    while (type != null) {
+        try {
+            return@getOrPut type.getDeclaredField(name).apply { isAccessible = true }
+        } catch (_: NoSuchFieldException) {
+            type = type.superclass
+        }
+    }
+    throw NoSuchFieldException("${javaClass.name}.$name")
+}
+
+internal fun Any.read(name: String): Any? = field(name).get(this)
+internal fun Any.write(name: String, value: Any?) = field(name).set(this, value)
+internal fun Any.call(name: String): Any? = javaClass.getMethod(name).apply { isAccessible = true }.invoke(this)

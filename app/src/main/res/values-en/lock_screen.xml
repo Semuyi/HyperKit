@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_screen">Lock screen</string>
+    <string name="lock_hints">Lock screen hints</string>
+    <string name="lock_unlock_hint">Hide swipe to unlock hint</string>
+    <string name="lock_zen">Hide Do Not Disturb text</string>
+    <string name="lock_shortcut">Shortcuts</string>
+    <string name="lock_torch">Turn on the flashlight when opening its controls</string>
+
+</resources>

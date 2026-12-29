@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="island">HyperIsland</string>
+    <string name="island_progress">Show ongoing progress</string>
+    <string name="island_progress_summary">Show the app icon and percentage until the task finishes.</string>
+    <string name="island_apps">Include more focus notifications</string>
+    <string name="island_apps_summary">Add a capsule for apps with focus notifications that lack an island layout.</string>
+    <string name="island_touch">Interaction</string>
+    <string name="island_feedback">Bounce and vibrate on tap</string>
+
+</resources>

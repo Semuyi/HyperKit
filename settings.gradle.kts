@@ -14,6 +14,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "HyperDanmaku"
+rootProject.name = "HyperKit"
 
 include(":app")

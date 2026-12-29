@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_features">搜索功能</string>
+    <string name="no_features">没有找到相关功能</string>
+    <string name="tools">模块管理</string>
+    <string name="backup">备份与恢复</string>
+    <string name="backup_save">导出配置</string>
+    <string name="backup_open">导入配置</string>
+    <string name="backup_compare">即将修改 %1$d 项</string>
+    <string name="backup_apply">应用这些更改</string>
+    <string name="backup_same">没有需要修改的设置</string>
+    <string name="backup_skips">已跳过</string>
+    <string name="backup_scopes">未启用的作用域</string>
+    <string name="backup_packages">未安装的应用</string>
+    <string name="backup_obsolete">不支持的设置</string>
+    <string name="backup_saved">已导出配置</string>
+    <string name="backup_applied">已恢复 %1$d 项设置</string>
+    <string name="backup_invalid">无法读取配置，请选择有效的 HyperKit 备份</string>
+    <string name="backup_failed">无法保存配置</string>
+    <string name="backup_refresh">可用设置有变化，请重新核对</string>
+    <string name="backup_unavailable">框架未连接，仅处理本地设置</string>
+    <string name="backup_stock">跟随系统</string>
+    <string name="value_on">开启</string>
+    <string name="value_off">关闭</string>
+    <string name="none_selected">无</string>
+    <string name="backup_name">HyperKit 配置</string>
+    <string name="recovery">故障保护</string>
+    <string name="auto_pause">自动暂停异常功能</string>
+    <string name="paused">已暂停</string>
+    <string name="retry_item">恢复此项</string>
+    <string name="paused_none">暂无异常功能</string>
+    <string name="gallery">相册工具</string>
+    <string name="gallery_summary">两张照片同步缩放、复制拍摄参数</string>
+    <string name="photo_compare">两张照片同步放大</string>
+    <string name="photo_exif">复制拍摄参数</string>
+</resources>
