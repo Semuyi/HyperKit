@@ -2,11 +2,16 @@ package io.github.semuyi.hyperkit.hook.systemui
 
 import android.graphics.Color
 import android.graphics.Typeface
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.SeekBar
 import android.widget.TextView
+import io.github.semuyi.hyperkit.config.LayoutTarget
+import io.github.semuyi.hyperkit.config.LabelPoint
+import io.github.semuyi.hyperkit.config.overFill
+import io.github.semuyi.hyperkit.config.sliderPoint
 import io.github.semuyi.hyperkit.config.SystemOption
 import io.github.semuyi.hyperkit.config.SystemOption.BRIGHTNESS
 import io.github.semuyi.hyperkit.config.SystemOption.VOLUME
@@ -34,7 +39,7 @@ internal class SliderHooks(private val ui: UiRuntime, private val plugin: Plugin
             val bar = it.thisObject as SeekBar
             known[bar]?.let { option -> bind(bar, option) }
         }
-        ui.watch(BRIGHTNESS, VOLUME) {
+        ui.watch(BRIGHTNESS, VOLUME, layouts = setOf(LayoutTarget.BRIGHTNESS, LayoutTarget.VOLUME)) {
             clear()
             if (!ui.on(BRIGHTNESS) && !ui.on(VOLUME)) return@watch
             known.entries.toList().forEach { (bar, option) -> bind(bar, option) }
@@ -92,31 +97,47 @@ internal class SliderHooks(private val ui: UiRuntime, private val plugin: Plugin
         val text = TextView(host.context).apply {
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             includeFontPadding = false
-            textSize = 12f
             typeface = Typeface.DEFAULT_BOLD
             setSingleLine()
             setTextColor(Color.WHITE)
             setShadowLayer(4f, 0f, 1f, 0x99000000.toInt())
         }
+        private val layout = ui[if (option == VOLUME) LayoutTarget.VOLUME else LayoutTarget.BRIGHTNESS]
         private var last = -1
+        private var lastWidth = 0
+        private var lastHeight = 0
+        private var origin = LabelPoint(0, 0)
         override fun onPreDraw(): Boolean {
             ui.safely(option) {
                 val value = sliderPercentage(slider.min, slider.max, slider.progress, option == VOLUME)
-                val visible = slider.isShown && slider.alpha > 0f && value != null
+                val w = host.width
+                val h = host.height
+                val visible = slider.isShown && slider.alpha > 0f && value != null && w > 0 && h > 0
                 text.visibility = if (visible) View.VISIBLE else View.INVISIBLE
                 if (!visible) return@safely
-                if (value != last) {
+                val wide = w > h
+                val position = layout.position(wide)
+                if (value != last || w != lastWidth || h != lastHeight) {
                     last = value
+                    lastWidth = w
+                    lastHeight = h
                     text.text = "$value%"
+                    text.textSize = 12f * position.factor
                     text.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+                    val fit = minOf(w * .95f / text.measuredWidth.coerceAtLeast(1),
+                        h * .95f / text.measuredHeight.coerceAtLeast(1))
+                    if (fit < 1f) {
+                        text.setTextSize(TypedValue.COMPLEX_UNIT_PX, text.textSize * fit)
+                        text.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+                    }
+                    origin = sliderPoint(w, h, text.measuredWidth, text.measuredHeight, position)
                 }
-                val x = (host.width - text.measuredWidth) / 2
-                val y = if (host.width > host.height) (host.height - text.measuredHeight) / 2
-                    else (host.height * .15f - text.measuredHeight / 2).roundToInt().coerceAtLeast(0)
+                val (x, y) = origin
                 if (text.isLayoutRequested || text.left != x || text.top != y || text.width != text.measuredWidth || text.height != text.measuredHeight) {
                     text.layout(x, y, x + text.measuredWidth, y + text.measuredHeight)
                 }
-                val lightFill = if (host.width > host.height) value >= 50 else value >= 85
+                val lightFill = if (wide) overFill(value, x, text.measuredWidth, w, slider.layoutDirection == View.LAYOUT_DIRECTION_RTL)
+                    else overFill(value, y, text.measuredHeight, h, reversed = true)
                 val color = if (lightFill) Color.DKGRAY else Color.WHITE
                 if (color != text.currentTextColor) text.setTextColor(color)
             }

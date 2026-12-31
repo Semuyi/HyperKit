@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="portal">Portal</string>
+    <string name="portal_summary">Link opening, global search, copying and recommendation cards</string>
+
+    <string name="section_portal_link">Links and search</string>
+    <string name="portal_browser_mode">Link open behavior</string>
+    <string name="portal_browser_mode_summary">How recommendation cards and search results are opened</string>
+    <array name="portal_browser_modes">
+        <item>Mi Browser (default)</item>
+        <item>Default browser</item>
+        <item>Ask every time</item>
+    </array>
+
+    <string name="portal_search_engine">Global search engine</string>
+    <string name="portal_search_engine_summary">Engine used by the Search button after selecting text</string>
+    <array name="portal_search_engines">
+        <item>Global search (default)</item>
+        <item>Bing</item>
+        <item>Google</item>
+        <item>Baidu</item>
+        <item>Custom</item>
+    </array>
+    <string name="portal_search_url">Custom search URL</string>
+    <string name="portal_search_url_hint">Start with http and use %s for the query, e.g. https://www.bing.com/search?q=%s</string>
+
+    <string name="section_portal_content">Cards and content</string>
+    <string name="portal_hide_commercial">Filter shopping cards</string>
+    <string name="portal_hide_commercial_summary">Recognition results no longer show commercial promotion cards</string>
+    <string name="portal_copy_trim">Trim spaces when copying</string>
+    <string name="portal_copy_trim_summary">Strip spaces around punctuation and repeats when copying selected words</string>
+
+    <string name="portal_clipboard_mode">Duplicate copy popups</string>
+    <string name="portal_clipboard_mode_summary">Pick one between portal bubbles and the system copy-through sheet; Super island first disables portal copy recommendations</string>
+    <array name="portal_clipboard_modes">
+        <item>Follow portal settings (default)</item>
+        <item>Super island first</item>
+    </array>
+
+    <string name="section_portal_gesture">Gestures</string>
+    <string name="portal_double_press">Force double-press capture</string>
+    <string name="portal_double_press_summary">Report double-press capture as supported for the press-mode picker</string>
+</resources>

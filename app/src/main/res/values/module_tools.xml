@@ -29,8 +29,4 @@
     <string name="paused">已暂停</string>
     <string name="retry_item">恢复此项</string>
     <string name="paused_none">暂无异常功能</string>
-    <string name="gallery">相册工具</string>
-    <string name="gallery_summary">两张照片同步缩放、复制拍摄参数</string>
-    <string name="photo_compare">两张照片同步放大</string>
-    <string name="photo_exif">复制拍摄参数</string>
 </resources>

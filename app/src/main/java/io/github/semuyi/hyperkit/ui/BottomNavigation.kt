@@ -39,6 +39,7 @@ internal fun TabScaffold(
     tab: MainTab,
     floating: Boolean,
     search: SearchState,
+    showSearch: Boolean,
     select: (MainTab) -> Unit,
     content: @Composable (Dp) -> Unit,
 ) {
@@ -73,7 +74,7 @@ internal fun TabScaffold(
                         material = material,
                         stroke = stroke,
                         modifier = Modifier.widthIn(max = width + height + GlassNavigationBarDefaults.ActionSpacing),
-                        trailingAction = if (tab == MainTab.HOME) {
+                        trailingAction = if (showSearch) {
                             {
                                 GlassIconButton(
                                     onClick = search::open,

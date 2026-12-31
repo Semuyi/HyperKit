@@ -1,76 +1,114 @@
 package io.github.semuyi.hyperkit.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.navigationevent.NavigationEventInfo
-import androidx.navigationevent.compose.NavigationBackHandler
-import androidx.navigationevent.compose.rememberNavigationEventState
-import top.yukonga.miuix.kmp.utils.overScrollVertical
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.semuyi.hyperkit.R
 import io.github.semuyi.hyperkit.config.Config
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.glass.GlassTextField
+import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.overScrollVertical
 
 @Composable
-internal fun LengthDialog(
+internal fun PortalScreen(settings: Settings, onBack: () -> Unit) = with(settings) {
+    PreferenceScreen(stringResource(R.string.portal), onBack) {
+        Section(stringResource(R.string.section_portal_link), 0.dp) {
+            ChoiceRow(Config.KEY_PORTAL_BROWSER_MODE)
+            ChoiceRow(Config.KEY_PORTAL_SEARCH_ENGINE)
+            if (choice(Config.KEY_PORTAL_SEARCH_ENGINE) == Config.PORTAL_SEARCH_CUSTOM) {
+                UrlRow(Config.KEY_PORTAL_SEARCH_URL)
+            }
+        }
+        Section(stringResource(R.string.section_portal_content)) {
+            ChoiceRow(Config.KEY_PORTAL_CLIPBOARD_MODE)
+            FlagRow(Config.KEY_PORTAL_HIDE_COMMERCIAL)
+            FlagRow(Config.KEY_PORTAL_COPY_TRIM)
+        }
+        Section(stringResource(R.string.section_portal_gesture)) {
+            FlagRow(Config.KEY_PORTAL_DOUBLE_PRESS)
+        }
+    }
+}
+
+/** A text preference storing the custom search template; empty falls back to stock behavior. */
+@Composable
+private fun Settings.UrlRow(key: String) {
+    val feature = Features.byKey.getValue(key)
+    var show by rememberSaveable { mutableStateOf(false) }
+    val draft = remember(show) { TextFieldState(text(key)) }
+    ArrowPreference(
+        modifier = searchAnchor(feature.title),
+        title = stringResource(feature.title),
+        summary = text(key).ifEmpty { stringResource(R.string.portal_search_url_hint) },
+        onClick = { show = true },
+    )
+    UrlDialog(show, draft, feature.title, onDismiss = { show = false }) { value ->
+        setText(key, value)
+        show = false
+    }
+}
+
+@Composable
+private fun Settings.UrlDialog(
     show: Boolean,
     draft: TextFieldState,
-    backdrop: Backdrop,
-    title: String,
+    @StringRes title: Int,
     onDismiss: () -> Unit,
-    onClosed: () -> Unit,
-    onConfirm: (Int) -> Unit,
+    onConfirm: (String) -> Unit,
 ) {
     val accept = rememberUpdatedState(onConfirm)
     val shown = rememberUpdatedState(show)
     fun confirm() {
-        val value = draft.text.toString().toIntOrNull() ?: return
-        if (shown.value && value in Config.LENGTH_RANGE) accept.value(value)
+        if (!shown.value) return
+        val value = draft.text.toString().trim()
+        if (value.isEmpty() || Config.SEARCH_TEMPLATE.matches(value)) accept.value(value)
     }
+    val valid = draft.text.toString().let { it.isEmpty() || Config.SEARCH_TEMPLATE.matches(it) }
     GlassDialog(
         show = show,
         onDismissRequest = onDismiss,
-        onDismissFinished = { if (!shown.value) onClosed() },
-        backdrop = backdrop,
-        title = title,
-        summary = stringResource(R.string.length_range, Config.LENGTH_RANGE.first, Config.LENGTH_RANGE.last),
+        onDismissFinished = { },
+        backdrop = LocalPageBackdrop.current,
+        title = stringResource(title),
+        summary = stringResource(R.string.portal_search_url_hint),
     ) {
         val first = remember { FocusRequester() }
-        val cancel = remember { FocusRequester() }
-        val submit = remember { FocusRequester() }
-        val valid = draft.text.toString().toIntOrNull()?.let { it in Config.LENGTH_RANGE } == true
         LaunchedEffect(show) { if (show) first.requestFocus() }
         // The dialog handles Back while shown. Keep a second Back from popping the page during exit.
         NavigationBackHandler(
@@ -87,15 +125,6 @@ internal fun LengthDialog(
                         true
                     } else false
                 }
-                .focusProperties {
-                    onExit = {
-                        when (requestedFocusDirection) {
-                            FocusDirection.Next -> first.requestFocus()
-                            FocusDirection.Previous -> (if (valid) submit else cancel).requestFocus()
-                            else -> cancelFocusChange()
-                        }
-                    }
-                }
                 .focusGroup()
                 .overScrollVertical()
                 .verticalScroll(rememberScrollState(), overscrollEffect = null),
@@ -105,8 +134,7 @@ internal fun LengthDialog(
                 state = draft,
                 modifier = Modifier.fillMaxWidth().focusRequester(first),
                 readOnly = !show,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                inputTransformation = DigitsOnly,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
                 onKeyboardAction = { confirm() },
                 lineLimits = TextFieldLineLimits.SingleLine,
             )
@@ -114,13 +142,13 @@ internal fun LengthDialog(
                 GlassDialogButton(
                     onClick = onDismiss,
                     enabled = show,
-                    modifier = Modifier.weight(1f).focusRequester(cancel),
+                    modifier = Modifier.weight(1f),
                 ) {
                     Text(stringResource(R.string.cancel), style = MiuixTheme.textStyles.button)
                 }
                 GlassDialogButton(
                     onClick = ::confirm,
-                    modifier = Modifier.weight(1f).focusRequester(submit),
+                    modifier = Modifier.weight(1f),
                     enabled = show && valid,
                     role = GlassDialogButtonRole.Primary,
                 ) {
@@ -129,10 +157,4 @@ internal fun LengthDialog(
             }
         }
     }
-}
-
-private const val MAX_DIGITS = 3
-
-private val DigitsOnly = InputTransformation {
-    if (length > MAX_DIGITS || asCharSequence().any { it !in '0'..'9' }) revertAllChanges()
 }

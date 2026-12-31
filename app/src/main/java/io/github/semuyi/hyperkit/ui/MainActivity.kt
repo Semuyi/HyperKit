@@ -6,11 +6,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,10 +17,10 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +38,7 @@ import androidx.core.view.WindowCompat
 import io.github.semuyi.hyperkit.App
 import io.github.semuyi.hyperkit.R
 import io.github.semuyi.hyperkit.config.Config
+import io.github.semuyi.hyperkit.config.LayoutTarget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -107,10 +103,15 @@ private const val BIND_TIMEOUT_MS = 3_000L
 @Composable
 private fun Content(appearance: ModuleSettings, fullScreen: Boolean) {
     val service = App.xposed
-    val stack = rememberNavBackStack<Page>(Page.MAIN)
-    var tab by rememberSaveable { mutableStateOf(MainTab.HOME) }
+    // The previous saved stack can contain a removed enum value. The Miuix saver decodes it strictly.
+    val stack = key("page-stack-v2") { rememberNavBackStack<Page>(Page.MAIN) }
+    val tabs = rememberMainPager()
 
     var targetKey by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(tabs.current) {
+        val feature = targetKey?.let(Features.byKey::get)
+        if (feature?.page == Page.MAIN && feature.tab != tabs.current) targetKey = null
+    }
     var loaded by remember(service) { mutableStateOf<Settings?>(null) }
     LaunchedEffect(service) {
         val settings = if (service == null) {
@@ -134,12 +135,15 @@ private fun Content(appearance: ModuleSettings, fullScreen: Boolean) {
     }
 
     val swipe = when {
-        !appearance.swipeBack || stack.lastOrNull() in listOf(Page.BARRAGE_AREA, Page.GALLERY) -> NavSwipeDirection.None
+        stack.size == 1 || !appearance.swipeBack || (stack.lastOrNull() as? Page)?.layout != null ||
+            stack.lastOrNull() == Page.BARRAGE_AREA -> NavSwipeDirection.None
         LocalLayoutDirection.current == LayoutDirection.Rtl -> NavSwipeDirection.RightToLeft
         else -> NavSwipeDirection.LeftToRight
     }
     // The whole tab scaffold, including its glass backdrop, is one navigation entry.
-    BackHandler(enabled = stack.size == 1 && tab != MainTab.HOME) { tab = MainTab.HOME }
+    BackHandler(enabled = stack.size == 1 && tabs.selected != MainTab.HOME) {
+        tabs.select(MainTab.HOME)
+    }
     NavDisplay(
         backStack = stack,
         modifier = Modifier.fillMaxSize(),
@@ -169,17 +173,12 @@ private fun Content(appearance: ModuleSettings, fullScreen: Boolean) {
                     val settings = loaded
                     when (page) {
                         Page.MAIN -> MainTabs(
-                            appearance, settings, tab,
-                            select = {
-                                if (stack.size == 1) {
-                                    targetKey = null
-                                    tab = it
-                                }
-                            },
+                            appearance, settings, tabs, active,
                             open = ::open,
                             jump = { feature ->
                                 if (stack.size == 1) {
-                                    tab = feature.tab
+                                    // Place the correct parent under a detail destination before pushing its path.
+                                    tabs.align(feature.tab)
                                     targetKey = feature.key
                                     val destination = when {
                                         feature.page in listOf(Page.APPS, Page.BARRAGE_AREA) &&
@@ -191,7 +190,6 @@ private fun Content(appearance: ModuleSettings, fullScreen: Boolean) {
                             },
                         )
                         Page.LICENSES -> LicensesScreen(back)
-                        Page.GALLERY -> GalleryScreen(onBack = back)
                         Page.BACKUP -> if (settings == null) Connecting() else {
                             BackupScreen(appearance, settings, service, back) { loaded = Settings(settings.prefs) }
                         }
@@ -207,31 +205,29 @@ private fun Content(appearance: ModuleSettings, fullScreen: Boolean) {
 private fun MainTabs(
     appearance: ModuleSettings,
     settings: Settings?,
-    tab: MainTab,
-    select: (MainTab) -> Unit,
+    tabs: MainPagerState,
+    active: Boolean,
     open: (Page) -> Unit,
     jump: (Feature) -> Unit,
 ) {
-    val states = rememberSaveableStateHolder()
     val search = rememberSearchState()
+    val enabled = active && !search.expanded
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().interactiveLayer(!search.expanded)) {
-            TabScaffold(tab, appearance.navigation == 1, search, { if (!search.expanded) select(it) }) { inset ->
+            TabScaffold(tabs.selected, appearance.navigation == 1, search, tabs.showSearch, {
+                if (active && !search.expanded) tabs.select(it)
+            }) { inset ->
                 CompositionLocalProvider(LocalNavigationInset provides inset) {
-                    AnimatedContent(
-                        targetState = tab,
-                        transitionSpec = { fadeIn(tween(175)) togetherWith fadeOut(tween(125)) },
-                        label = "Tabs",
-                    ) { shown ->
-                        states.SaveableStateProvider(shown) {
-                            val navigate: (Page) -> Unit = { if (shown == tab && !search.expanded) open(it) }
-                            when (shown) {
-                                MainTab.HOME -> if (settings == null) Connecting() else {
-                                    HomeScreen(App.xposed, search, tab == MainTab.HOME && appearance.navigation == 0, navigate)
-                                }
-                                MainTab.SETTINGS -> ModuleSettingsScreen(appearance, navigate)
-                                MainTab.ABOUT -> AboutScreen { navigate(Page.LICENSES) }
+                    MainPager(tabs, enabled) { shown, selected ->
+                        val navigate: (Page) -> Unit = {
+                            if (selected && shown == tabs.current && shown == tabs.selected && !search.expanded) open(it)
+                        }
+                        when (shown) {
+                            MainTab.HOME -> if (settings == null) Connecting() else {
+                                HomeScreen(App.xposed, search, tabs.showSearch && appearance.navigation == 0, navigate)
                             }
+                            MainTab.SETTINGS -> ModuleSettingsScreen(appearance, navigate)
+                            MainTab.ABOUT -> AboutScreen(animate = selected) { navigate(Page.LICENSES) }
                         }
                     }
                 }
@@ -255,20 +251,25 @@ private fun DetailScreen(page: Page, settings: Settings, open: (Page) -> Unit, b
         Page.NOTIFICATIONS -> NotificationScreen(settings, back)
         Page.GESTURES -> GestureScreen(settings, back)
         Page.LOCK -> LockScreen(settings, back)
-        Page.CONTROL -> ControlScreen(settings, back)
+        Page.CONTROL -> ControlScreen(settings, open, back)
         Page.ISLAND -> IslandScreen(settings, back)
         Page.STATUS_BAR -> StatusBarScreen(settings, open, back)
         Page.SIGNAL_DETAILS -> SignalScreen(settings, back)
-        Page.WIFI_SPEED -> NetworkScreen(settings, back)
-        Page.CLOCK -> ClockScreen(settings, back)
-        Page.BATTERY -> BatteryScreen(settings, back)
+        Page.WIFI_SPEED -> NetworkScreen(settings, open, back)
+        Page.CLOCK -> ClockScreen(settings, open, back)
+        Page.BATTERY -> BatteryScreen(settings, open, back)
+        Page.CLOCK_LAYOUT, Page.SPEED_LAYOUT, Page.WIFI_BADGE_LAYOUT, Page.BATTERY_DIGITS_LAYOUT,
+        Page.PERCENT_LAYOUT, Page.READINGS_LAYOUT, Page.BRIGHTNESS_LAYOUT, Page.VOLUME_LAYOUT ->
+            LayoutScreen(settings, page, back)
         Page.ICONS -> IconsScreen(settings, { open(Page.ORDER) }, back)
         Page.ORDER -> OrderScreen(settings, back)
         Page.BARRAGE -> BarrageScreen(settings, { open(Page.APPS) }, { open(Page.BARRAGE_AREA) }, back)
+        Page.MANAGER -> ManagerScreen(settings, back)
+        Page.PORTAL -> PortalScreen(settings, back)
         Page.BARRAGE_AREA -> BarrageAreaScreen(settings, back)
         Page.APPS -> if (settings.available) AppsScreen(settings, back) else Connecting()
         Page.RECOVERY -> RecoveryScreen(settings, back)
-        Page.MAIN, Page.LICENSES, Page.BACKUP, Page.GALLERY -> error("Not a detail page")
+        Page.MAIN, Page.LICENSES, Page.BACKUP -> error("Not a detail page")
     }
 }
 
@@ -285,7 +286,7 @@ private fun Connecting() {
 }
 
 @Serializable
-internal enum class Page(val parent: Page?, @StringRes val title: Int) : NavKey {
+internal enum class Page(val parent: Page?, @StringRes val title: Int, val layout: LayoutTarget? = null) : NavKey {
     MAIN(null, R.string.home),
     SYSTEM_UI(MAIN, R.string.system_ui),
     STATUS_BAR(SYSTEM_UI, R.string.status_bar),
@@ -301,12 +302,21 @@ internal enum class Page(val parent: Page?, @StringRes val title: Int) : NavKey 
     CONTROL(SYSTEM_UI, R.string.control_center),
     ISLAND(SYSTEM_UI, R.string.island),
     BARRAGE(MAIN, R.string.barrage),
+    MANAGER(MAIN, R.string.security_center),
+    PORTAL(MAIN, R.string.portal),
     BARRAGE_AREA(BARRAGE, R.string.barrage_area),
     APPS(BARRAGE, R.string.extra_apps),
-    GALLERY(MAIN, R.string.gallery),
     BACKUP(MAIN, R.string.backup),
     RECOVERY(MAIN, R.string.recovery),
-    LICENSES(MAIN, R.string.licenses);
+    LICENSES(MAIN, R.string.licenses),
+    CLOCK_LAYOUT(CLOCK, R.string.layout_clock, LayoutTarget.CLOCK),
+    WIFI_BADGE_LAYOUT(WIFI_SPEED, R.string.layout_wifi_badge, LayoutTarget.WIFI_BADGE),
+    SPEED_LAYOUT(WIFI_SPEED, R.string.layout_speed, LayoutTarget.SPEED),
+    BATTERY_DIGITS_LAYOUT(BATTERY, R.string.layout_battery_digits, LayoutTarget.BATTERY_DIGITS),
+    PERCENT_LAYOUT(BATTERY, R.string.layout_percent_mark, LayoutTarget.PERCENT_MARK),
+    READINGS_LAYOUT(BATTERY, R.string.layout_readings, LayoutTarget.READINGS),
+    BRIGHTNESS_LAYOUT(CONTROL, R.string.layout_brightness, LayoutTarget.BRIGHTNESS),
+    VOLUME_LAYOUT(CONTROL, R.string.layout_volume, LayoutTarget.VOLUME);
 
     fun path(): List<Page> = generateSequence(this) { it.parent }.takeWhile { it != MAIN }.toList().asReversed()
 }

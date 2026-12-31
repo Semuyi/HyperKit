@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="security_center">手机管家</string>
+    <string name="security_center_summary">首页卡片、模糊预览、SIM 卡提示、网络助手和电池</string>
+
+    <string name="section_security_home">首页</string>
+    <string name="clean_home">精简手机管家首页</string>
+    <string name="clean_home_summary">隐藏「功能推荐」和「大家都在用」卡片，其他卡片照常显示</string>
+
+    <string name="section_security_privacy">隐私</string>
+    <string name="manual_blur">禁止自启模糊预览</string>
+    <string name="manual_blur_summary">只保留手动选择的模糊预览名单，不让手机管家自动新增应用</string>
+
+    <string name="section_security_system">系统</string>
+    <string name="suppress_sim_success">移除 SIM 卡验证成功弹窗</string>
+    <string name="suppress_sim_success_summary">仅收起系统已验证成功的提示，验证过程和失败提醒保持不变</string>
+    <string name="disable_offline_config">禁用网络助手离线配置</string>
+    <string name="disable_offline_config_summary">不再使用网络助手的离线运营商配置</string>
+
+    <string name="section_battery_info">电池信息</string>
+    <string name="battery_temperature">显示电池温度</string>
+    <string name="battery_temperature_summary">把「正常」「较低」等描述补成实时摄氏度</string>
+    <string name="temperature_decimals">小数位</string>
+    <string name="temperature_interval">刷新间隔</string>
+    <array name="temperature_decimals">
+        <item>0 位小数</item>
+        <item>1 位小数</item>
+    </array>
+    <array name="temperature_intervals">
+        <item>1 秒</item>
+        <item>2 秒</item>
+        <item>5 秒</item>
+        <item>10 秒</item>
+    </array>
+
+    <string name="more_battery_info">显示更多电池信息</string>
+    <string name="more_battery_info_summary">在电池保护页显示系统提供的读数，缺少的读数不显示</string>
+    <string name="info_cycle_count">循环次数</string>
+    <string name="info_design_capacity">设计容量</string>
+    <string name="info_full_capacity">当前充满容量</string>
+    <string name="info_health">详细电池健康度</string>
+    <string name="info_current">电流</string>
+    <string name="info_voltage">电压</string>
+
+    <string name="section_battery_usage">耗电与省电</string>
+    <string name="detailed_usage">显示详细耗电数据</string>
+    <string name="detailed_usage_summary">应用行同时显示占比、估算电量和前后台时长，并单列屏幕耗电</string>
+    <string name="wireless_top_speed">解锁极速无线充电模式</string>
+    <string name="wireless_top_speed_summary">设备硬件支持时在充电功能中补回极速档位，温控和充电协商保持不变</string>
+    <string name="saver_keep_haptic">省电模式保留触摸反馈</string>
+    <string name="saver_keep_haptic_summary">进入省电模式时不关闭振动与触感，退出后沿用原设置</string>
+    <string name="saver_keep_refresh">省电模式保留当前帧率</string>
+    <string name="saver_keep_refresh_summary">开启省电时保留原来的刷新率偏好，动态调节和过热降频仍然生效</string>
+
+    <string name="sc_temperature_format">%1$s℃</string>
+    <string name="sc_value_cycle">%1$d 次</string>
+    <string name="sc_value_mah">%1$d mAh</string>
+    <string name="sc_value_percent">%1$d%%</string>
+    <string name="sc_value_ma">%1$d mA</string>
+    <string name="sc_value_mv">%1$d mV</string>
+    <string name="sc_usage_percent">%1$s%%</string>
+    <string name="sc_usage_estimate">%1$s mAh</string>
+    <string name="sc_usage_foreground">前台 %1$s</string>
+    <string name="sc_usage_background">后台 %1$s</string>
+    <string name="sc_usage_separator">" · "</string>
+</resources>

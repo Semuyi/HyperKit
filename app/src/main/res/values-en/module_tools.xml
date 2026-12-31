@@ -29,8 +29,4 @@
     <string name="paused">Paused</string>
     <string name="retry_item">Retry this feature</string>
     <string name="paused_none">No paused features</string>
-    <string name="gallery">Photo tools</string>
-    <string name="gallery_summary">Compare photos and copy camera settings</string>
-    <string name="photo_compare">Compare two photos</string>
-    <string name="photo_exif">Copy camera settings</string>
 </resources>

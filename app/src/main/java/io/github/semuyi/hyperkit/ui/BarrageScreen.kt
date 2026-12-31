@@ -49,8 +49,9 @@ fun BarrageScreen(settings: Settings, onOpenApps: () -> Unit, onOpenArea: () -> 
         modifier = Modifier.interactiveLayer(!editing && !closing),
         minScrollRange = 32.dp,
         overlay = { backdrop ->
-            LengthDialog(
+            NumberDialog(
                 show = editing, draft = draft, backdrop = backdrop,
+                range = Config.LENGTH_RANGE,
                 title = stringResource(if (horizontal) R.string.max_landscape else R.string.max_portrait),
                 onDismiss = ::close,
                 onClosed = {

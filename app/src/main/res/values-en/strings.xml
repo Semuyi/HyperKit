@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="module_description">Customize HyperOS System UI and scrolling notifications, compare photos and copy camera settings</string>
+    <string name="module_description">Customize HyperOS System UI and scrolling notifications</string>
     <string name="status_connecting">Connecting to LSPosed…</string>
     <string name="status_active">Module active</string>
     <string name="status_active_summary">%1$s %2$s · API %3$d</string>

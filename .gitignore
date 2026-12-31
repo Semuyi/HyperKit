@@ -4,11 +4,13 @@
 build/
 local.properties
 *.iml
+*.apk
 *.jks
 *.keystore
 *.p12
 *.pfx
 *.dpapi
 *.lineage
+/app/release-key.*
 signing.properties
 keystore.properties

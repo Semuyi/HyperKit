@@ -12,11 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.semuyi.hyperkit.R
+import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
-import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -71,7 +71,7 @@ fun LicensesScreen(onBack: () -> Unit) {
             overscrollEffect = null,
         ) {
             items(LIBRARIES, key = { it.name }) { library ->
-                GlassCard(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                Card(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
                     ArrowPreference(
                         title = library.name,
                         summary = "${library.author} · ${library.license}",

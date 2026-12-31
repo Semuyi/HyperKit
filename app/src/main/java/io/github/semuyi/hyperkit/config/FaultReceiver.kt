@@ -12,7 +12,8 @@ import io.github.semuyi.hyperkit.App
 class FaultReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val key = intent.getStringExtra(KEY) ?: return
-        if (key !in barrage && SystemOption.entries.none { it.key == key }) return
+        if (key !in barrage && key !in Config.SECURITY_KEYS && key !in Config.PORTAL_KEYS &&
+            SystemOption.entries.none { it.key == key } && LayoutTarget.entries.none { it.key == key }) return
         val remote = runCatching { App.xposed?.getRemotePreferences(Config.GROUP) }.getOrNull()
         if (remote?.getBoolean(Config.KEY_AUTO_PAUSE, true) == false) return
         store(context).edit { putBoolean(key, true) }

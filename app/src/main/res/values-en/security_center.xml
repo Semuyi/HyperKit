@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="security_center">Security center</string>
+    <string name="security_center_summary">Home cards, blur preview, SIM prompts, Network Assistant and battery</string>
+
+    <string name="section_security_home">Home</string>
+    <string name="clean_home">Simplify Security home</string>
+    <string name="clean_home_summary">Hide the recommended functions and popular cards; other cards stay</string>
+
+    <string name="section_security_privacy">Privacy</string>
+    <string name="manual_blur">Keep blur preview list manual</string>
+    <string name="manual_blur_summary">Only apps you choose are blurred; Security center will not add apps automatically</string>
+
+    <string name="section_security_system">System</string>
+    <string name="suppress_sim_success">Hide SIM lock success dialog</string>
+    <string name="suppress_sim_success_summary">Only the prompt after successful verification is hidden; verification and failures stay</string>
+    <string name="disable_offline_config">Disable Network Assistant offline config</string>
+    <string name="disable_offline_config_summary">Stop using the offline carrier configuration in Network Assistant</string>
+
+    <string name="section_battery_info">Battery info</string>
+    <string name="battery_temperature">Show battery temperature</string>
+    <string name="battery_temperature_summary">Replace descriptions like “Normal” or “Low” with live Celsius</string>
+    <string name="temperature_decimals">Decimal places</string>
+    <string name="temperature_interval">Refresh interval</string>
+    <array name="temperature_decimals">
+        <item>No decimals</item>
+        <item>1 decimal</item>
+    </array>
+    <array name="temperature_intervals">
+        <item>1 second</item>
+        <item>2 seconds</item>
+        <item>5 seconds</item>
+        <item>10 seconds</item>
+    </array>
+
+    <string name="more_battery_info">Show more battery info</string>
+    <string name="more_battery_info_summary">Show system readings on the battery protection page; unavailable readings stay hidden</string>
+    <string name="info_cycle_count">Charge cycles</string>
+    <string name="info_design_capacity">Design capacity</string>
+    <string name="info_full_capacity">Full-charge capacity</string>
+    <string name="info_health">Battery health detail</string>
+    <string name="info_current">Current</string>
+    <string name="info_voltage">Voltage</string>
+
+    <string name="section_battery_usage">Usage and saving</string>
+    <string name="detailed_usage">Show detailed battery usage</string>
+    <string name="detailed_usage_summary">Show percent, estimated charge and foreground/background time per row, plus a separate screen row</string>
+    <string name="wireless_top_speed">Unlock top-speed wireless charging</string>
+    <string name="wireless_top_speed_summary">Restore the top-speed entry in charging options when the hardware supports it; thermal limits and charging negotiation stay</string>
+    <string name="saver_keep_haptic">Keep touch feedback in power saver</string>
+    <string name="saver_keep_haptic_summary">Power saver will not turn off haptics; the original setting stays after exit</string>
+    <string name="saver_keep_refresh">Keep current frame rate in power saver</string>
+    <string name="saver_keep_refresh_summary">Keep your refresh-rate preference while saver is on; dynamic and thermal limits still apply</string>
+
+    <string name="sc_temperature_format">%1$s℃</string>
+    <string name="sc_value_cycle">%1$d</string>
+    <string name="sc_value_mah">%1$d mAh</string>
+    <string name="sc_value_percent">%1$d%%</string>
+    <string name="sc_value_ma">%1$d mA</string>
+    <string name="sc_value_mv">%1$d mV</string>
+    <string name="sc_usage_percent">%1$s%%</string>
+    <string name="sc_usage_estimate">%1$s mAh</string>
+    <string name="sc_usage_foreground">FG %1$s</string>
+    <string name="sc_usage_background">BG %1$s</string>
+    <string name="sc_usage_separator">" · "</string>
+</resources>

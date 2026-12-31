@@ -2,6 +2,7 @@ package io.github.semuyi.hyperkit.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
@@ -11,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -76,6 +78,10 @@ internal fun FeatureSearch(state: SearchState, navigate: (Feature) -> Unit) {
             GlassCard(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
                 ArrowPreference(
                     title = hit.title, summary = hit.path, enabled = state.expanded,
+                    // A horizontal swipe may start and finish inside the same full-width result.
+                    modifier = Modifier.pointerInput(Unit) {
+                        detectHorizontalDragGestures { change, _ -> change.consume() }
+                    },
                     onClick = { state.close(hit.feature.key) },
                 )
             }

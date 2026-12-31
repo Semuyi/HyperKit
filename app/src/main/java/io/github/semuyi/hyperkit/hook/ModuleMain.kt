@@ -17,6 +17,8 @@ class ModuleMain : XposedModule() {
     private var systemUi: SystemUiHooks? = null
     private var barrage: BarrageHooks? = null
     private var backRegion: BackRegionHooks? = null
+    private var securityCenter: SecurityCenterHooks? = null
+    private var portal: PortalHooks? = null
 
     override fun onSystemServerStarting(param: SystemServerStartingParam) {
         install(SYSTEM_SERVER, param.classLoader, emptyList())
@@ -28,6 +30,8 @@ class ModuleMain : XposedModule() {
             Config.SYSTEM_UI_PACKAGE -> if (android.app.Application.getProcessName() == Config.SYSTEM_UI_PACKAGE) {
                 install(param.packageName, param.classLoader, emptyList())
             }
+            Config.SECURITY_PACKAGE -> install(param.packageName, param.classLoader, emptyList())
+            Config.PORTAL_PACKAGE -> install(param.packageName, param.classLoader, emptyList())
         }
     }
 
@@ -35,6 +39,8 @@ class ModuleMain : XposedModule() {
         backRegion?.detach()
         systemUi?.detach()?.let(param::setSavedInstanceState)
         barrage?.detach()?.let(param::setSavedInstanceState)
+        securityCenter?.detach()
+        portal?.detach()
         return true
     }
 
@@ -44,6 +50,8 @@ class ModuleMain : XposedModule() {
             param.isSystemServer -> SYSTEM_SERVER
             param.processName == Config.SYSTEM_UI_PACKAGE -> Config.SYSTEM_UI_PACKAGE
             param.processName.substringBefore(':') == Config.BARRAGE_PACKAGE -> Config.BARRAGE_PACKAGE
+            param.processName.substringBefore(':') == Config.SECURITY_PACKAGE -> Config.SECURITY_PACKAGE
+            param.processName.substringBefore(':') == Config.PORTAL_PACKAGE -> Config.PORTAL_PACKAGE
             else -> return
         }
         val loader = old.firstOrNull { it.executable.declaringClass.name.startsWith("$target.") }
@@ -68,6 +76,13 @@ class ModuleMain : XposedModule() {
                 Config.BARRAGE_PACKAGE -> BarrageHooks(loader, prefs) {
                     log(Log.ERROR, TAG, "Failed to show a danmaku", it)
                 }.also { barrage = it }.specs()
+                Config.SECURITY_PACKAGE -> SecurityCenterHooks(loader, prefs) {
+                    log(Log.WARN, TAG, "Security center hook failed", it)
+                    Log.w(TAG, "Security center hook failed", it)
+                }.also { securityCenter = it }.specs()
+                Config.PORTAL_PACKAGE -> PortalHooks(loader, prefs) {
+                    log(Log.WARN, TAG, "Portal hook failed", it)
+                }.also { portal = it }.specs()
                 else -> return
             }
             for (spec in specs) {

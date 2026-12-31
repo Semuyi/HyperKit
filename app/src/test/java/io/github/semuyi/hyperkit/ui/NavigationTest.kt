@@ -1,5 +1,7 @@
 package io.github.semuyi.hyperkit.ui
 
+import android.content.Intent
+import android.content.pm.PackageManager
 import androidx.activity.BackEventCompat
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -15,6 +17,41 @@ class NavigationTest {
 
     @Test
     fun floatingNavigationAnimation() = navigationMotion(false)
+
+    @Test
+    fun homeAndSearchExposeNoPhotoToolsOrImageShareTargets() = with(compose) {
+        mainClock.advanceTimeBy(3500)
+        waitForIdle()
+        onNodeWithText("系统界面").assertIsDisplayed()
+        onNodeWithText("弹幕通知").assertIsDisplayed()
+        onNodeWithText("相册工具").assertDoesNotExist()
+        onNodeWithContentDescription("搜索功能").performClick()
+        onNode(hasSetTextAction()).performTextInput("拍摄参数")
+        waitForIdle()
+        onNodeWithText("没有找到相关功能").assertIsDisplayed()
+        val flags = PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong())
+        for (action in listOf(Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE)) {
+            val intent = Intent(action).setType("image/jpeg").setPackage(activity.packageName)
+            Assert.assertTrue(action, activity.packageManager.queryIntentActivities(intent, flags).isEmpty())
+        }
+    }
+
+    @Test
+    fun remainingHomeDetailSurvivesRecreationAndReturnsToHome() = with(compose) {
+        mainClock.advanceTimeBy(3500)
+        waitForIdle()
+        onNodeWithText("弹幕通知").performClick()
+        waitForIdle()
+        onNodeWithContentDescription("返回").assertIsDisplayed()
+        activityRule.scenario.recreate()
+        mainClock.advanceTimeBy(3500)
+        waitForIdle()
+        onNodeWithContentDescription("返回").performClick()
+        waitForIdle()
+        onNodeWithText("系统界面").assertIsDisplayed()
+        onNodeWithText("弹幕通知").assertIsDisplayed()
+        Unit
+    }
 
     @Test
     fun trailingSearchIsOnlyOnHomeAndTouchDismissalClearsFocus() = with(compose) {
@@ -51,10 +88,10 @@ class NavigationTest {
         waitForIdle()
         onNode(hasSetTextAction()).performTextInput("floating")
         onNodeWithText("点击弹幕直接开小窗").assertIsDisplayed()
-        onNodeWithText("相册工具").assertDoesNotExist()
+        onNodeWithText("系统界面").assertDoesNotExist()
         runOnUiThread { activity.onBackPressedDispatcher.onBackPressed() }
         waitForIdle()
-        onNodeWithText("相册工具").assertIsDisplayed()
+        onNodeWithText("弹幕通知").assertIsDisplayed()
         search.assertIsNotFocused()
         search.performTouchInput { click() }
         waitForIdle()
@@ -72,7 +109,7 @@ class NavigationTest {
         onNodeWithText("控制中心").assertIsDisplayed()
         onNodeWithContentDescription("返回").performClick()
         waitForIdle()
-        onNodeWithText("相册工具").assertIsDisplayed()
+        onNodeWithText("弹幕通知").assertIsDisplayed()
         Unit
     }
 

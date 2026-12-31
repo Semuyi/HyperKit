@@ -27,6 +27,25 @@ internal fun Settings.Option(option: SystemOption) {
 }
 
 @Composable
+internal fun Settings.FlagRow(key: String, dependsOn: String? = null) {
+    val feature = Features.byKey.getValue(key)
+    SwitchPreference(
+        modifier = searchAnchor(feature.title),
+        title = stringResource(feature.title),
+        summary = feature.summary.takeIf { it != 0 }?.let { stringResource(it) },
+        checked = flag(key),
+        enabled = available && (dependsOn == null || flag(dependsOn)),
+        onCheckedChange = { setFlag(key, it) },
+    )
+}
+
+@Composable
+internal fun Settings.ChoiceRow(key: String) {
+    val feature = Features.byKey.getValue(key)
+    GlassChoice(feature.title, feature.choices, choice(key), available) { setChoice(key, it) }
+}
+
+@Composable
 internal fun GlassChoice(
     @StringRes title: Int,
     @ArrayRes choices: Int,

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_clock">Clock position and size</string>
+    <string name="layout_speed">Network speed position and size</string>
+    <string name="layout_wifi_badge">Wi-Fi badge position and size</string>
+    <string name="layout_battery_digits">External battery number position and size</string>
+    <string name="layout_percent_mark">Percent sign position and size</string>
+    <string name="layout_readings">Battery readings position and size</string>
+    <string name="layout_brightness">Brightness percentage position and size</string>
+    <string name="layout_volume">Volume percentage position and size</string>
+    <string name="layout_title_wifi">Wi-Fi badge</string>
+    <string name="layout_title_digits">Battery digits</string>
+    <string name="layout_title_brightness">Brightness %</string>
+    <string name="layout_title_volume">Volume %</string>
+    <string name="layout_search_words">position size layout move horizontal vertical offset font scale</string>
+    <string name="layout_reading_words">charging info power temperature current spacing</string>
+    <string name="layout_preview">Drag the preview to reposition</string>
+    <string name="layout_position">Position and size</string>
+    <string name="layout_x">Horizontal offset</string>
+    <string name="layout_y">Vertical offset</string>
+    <string name="layout_x_percent">Horizontal position</string>
+    <string name="layout_y_percent">Vertical position</string>
+    <string name="layout_scale">Scale</string>
+    <string name="layout_gap">Battery spacing</string>
+    <string name="layout_side">Readings position</string>
+    <string name="layout_form">Slider orientation</string>
+    <string name="layout_reset">Restore defaults</string>
+    <string name="layout_percent">%1$d%%</string>
+    <string name="layout_dp">%1$d dp</string>
+    <string name="layout_status_description">X %1$d dp · Y %2$d dp · %3$d%%</string>
+    <string name="layout_readings_description">%1$s · Gap %2$d dp · Y %3$d dp · %4$d%%</string>
+    <string name="layout_slider_description">%1$s · X %2$d%% · Y %3$d%% · %4$d%%</string>
+
+    <string-array name="layout_sides">
+        <item>Before battery</item>
+        <item>After battery</item>
+    </string-array>
+    <string-array name="layout_forms">
+        <item>Vertical slider</item>
+        <item>Horizontal slider</item>
+    </string-array>
+</resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">HyperKit</string>
-    <string name="module_description">自定义澎湃 OS 的系统界面和弹幕通知，提供照片对比与拍摄参数复制工具</string>
+    <string name="module_description">自定义澎湃 OS 的系统界面和弹幕通知</string>
 
     <string name="status_connecting">正在连接 LSPosed…</string>
     <string name="status_active">模块已激活</string>

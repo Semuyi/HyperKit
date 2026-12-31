@@ -10,6 +10,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import io.github.semuyi.hyperkit.config.LayoutTarget
 import io.github.semuyi.hyperkit.config.SystemOption.*
 import java.util.IdentityHashMap
 import kotlin.math.roundToInt
@@ -73,7 +74,7 @@ internal class BatteryHooks(private val ui: UiRuntime, private val bar: PhoneBar
             val meter = meters[image.parent?.parent] ?: return@hook chain.proceed()
             if (meter.drawChargingIcon(image, chain.getArg(0) as Canvas)) null else chain.proceed()
         }
-        ui.watch(*options) {
+        ui.watch(*options, layouts = setOf(LayoutTarget.READINGS)) {
             clear()
             if (enabled) {
                 bar.view?.let { view -> (view.read("mBattery") as? ViewGroup)?.let(::bind) }
@@ -132,6 +133,8 @@ internal class BatteryHooks(private val ui: UiRuntime, private val bar: PhoneBar
         val signBaseline = mark.translationY
         val signVisibility = mark.visibility
         val start = view.paddingStart
+        val end = view.paddingEnd
+        val placement = ui[LayoutTarget.READINGS]
         val density = view.resources.displayMetrics.density
         private var label: TextView? = null
         private var hiddenIcon = false
@@ -214,18 +217,21 @@ internal class BatteryHooks(private val ui: UiRuntime, private val bar: PhoneBar
             }
             val text = label ?: TextView(view.context).apply {
                 includeFontPadding = false
-                gravity = Gravity.END or Gravity.CENTER_VERTICAL
+                gravity = (if (placement.afterBattery) Gravity.START else Gravity.END) or Gravity.CENTER_VERTICAL
                 typeface = digits.typeface
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 setTextColor(digits.currentTextColor)
                 view.addView(this)
                 label = this
             }
-            text.setTextSize(TypedValue.COMPLEX_UNIT_DIP, if ('\n' in reading) 8.2f else 10.5f)
+            val position = placement.normal
+            val fontSize = if ('\n' in reading) 8.2f else 10.5f
+            text.setTextSize(TypedValue.COMPLEX_UNIT_DIP, fontSize * position.factor)
             text.text = reading
             text.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-            val width = text.measuredWidth + (density * 3).roundToInt()
-            view.setPaddingRelative(start + width, view.paddingTop, view.paddingEnd, view.paddingBottom)
+            val width = text.measuredWidth + (density * position.x).roundToInt()
+            val after = if (placement.afterBattery) width else 0
+            view.setPaddingRelative(start + width - after, view.paddingTop, end + after, view.paddingBottom)
             view.requestLayout()
         }
 
@@ -245,8 +251,8 @@ internal class BatteryHooks(private val ui: UiRuntime, private val bar: PhoneBar
                 icon.layout(percent.right, icon.top, percent.right + icon.measuredWidth, icon.bottom)
             }
             label?.let {
-                val x = if (rtl) view.width - it.measuredWidth else 0
-                val y = (view.height - it.measuredHeight) / 2
+                val x = if (placement.afterBattery xor rtl) view.width - it.measuredWidth else 0
+                val y = (view.height - it.measuredHeight) / 2 + (density * placement.normal.y).roundToInt()
                 it.layout(x, y, x + it.measuredWidth, y + it.measuredHeight)
             }
         }
@@ -255,7 +261,7 @@ internal class BatteryHooks(private val ui: UiRuntime, private val bar: PhoneBar
             label?.let {
                 view.removeView(it)
                 label = null
-                view.setPaddingRelative(start, view.paddingTop, view.paddingEnd, view.paddingBottom)
+                view.setPaddingRelative(start, view.paddingTop, end, view.paddingBottom)
             }
         }
 

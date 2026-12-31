@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_clock">时钟位置与大小</string>
+    <string name="layout_speed">网速位置与大小</string>
+    <string name="layout_wifi_badge">Wi-Fi 角标位置与大小</string>
+    <string name="layout_battery_digits">外置电量数字位置与大小</string>
+    <string name="layout_percent_mark">百分号位置与大小</string>
+    <string name="layout_readings">电池读数位置与大小</string>
+    <string name="layout_brightness">亮度百分比位置与大小</string>
+    <string name="layout_volume">音量百分比位置与大小</string>
+    <string name="layout_title_wifi">Wi-Fi 角标</string>
+    <string name="layout_title_digits">外置电量数字</string>
+    <string name="layout_title_brightness">亮度百分比</string>
+    <string name="layout_title_volume">音量百分比</string>
+    <string name="layout_search_words">位置 大小 布局 调整 水平 垂直 偏移 左右 上下 字号 缩放</string>
+    <string name="layout_reading_words">充电信息 充电功率 电池温度 充放电电流 间距</string>
+    <string name="layout_preview">拖动预览调整位置</string>
+    <string name="layout_position">位置与大小</string>
+    <string name="layout_x">水平偏移</string>
+    <string name="layout_y">垂直偏移</string>
+    <string name="layout_x_percent">水平位置</string>
+    <string name="layout_y_percent">垂直位置</string>
+    <string name="layout_scale">缩放比例</string>
+    <string name="layout_gap">与电池的间距</string>
+    <string name="layout_side">读数位置</string>
+    <string name="layout_form">滑条方向</string>
+    <string name="layout_reset">恢复默认</string>
+    <string name="layout_percent">%1$d%%</string>
+    <string name="layout_dp">%1$d dp</string>
+    <string name="layout_status_description">水平 %1$d dp · 垂直 %2$d dp · %3$d%%</string>
+    <string name="layout_readings_description">%1$s · 间距 %2$d dp · 垂直 %3$d dp · %4$d%%</string>
+    <string name="layout_slider_description">%1$s · 水平 %2$d%% · 垂直 %3$d%% · %4$d%%</string>
+
+    <string-array name="layout_sides">
+        <item>电池前方</item>
+        <item>电池后方</item>
+    </string-array>
+    <string-array name="layout_forms">
+        <item>竖向滑条</item>
+        <item>横向滑条</item>
+    </string-array>
+</resources>

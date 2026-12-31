@@ -89,6 +89,10 @@ internal object Features {
 
     val all = buildList {
         addAll(system.values)
+        for (page in Page.entries) {
+            val target = page.layout ?: continue
+            add(Feature(target.key, page, page.title, "", scope = Config.SYSTEM_UI_PACKAGE))
+        }
         add(Feature(Config.KEY_DATA_SIM_ONLY, Page.STATUS_BAR, R.string.data_sim_only, false,
             summary = R.string.data_sim_only_summary, scope = Config.SYSTEM_UI_PACKAGE))
         add(Feature(ICON_ORDER, Page.ORDER, R.string.icon_order, "", scope = Config.SYSTEM_UI_PACKAGE))
@@ -107,8 +111,40 @@ internal object Features {
         barrage(Config.KEY_PORTRAIT_AREA, R.string.barrage_area_portrait, "", Page.BARRAGE_AREA)
         barrage(Config.KEY_LANDSCAPE_AREA, R.string.barrage_area_landscape, "", Page.BARRAGE_AREA)
         barrage(Config.KEY_EXTRA_APPS, R.string.extra_apps, emptySet<String>(), Page.APPS, R.string.extra_apps_summary)
-        add(Feature("photo_compare", Page.GALLERY, R.string.photo_compare))
-        add(Feature("photo_exif", Page.GALLERY, R.string.photo_exif))
+
+        fun security(key: String, page: Page, title: Int, default: Any, choices: Int = 0, summary: Int = 0) {
+            add(Feature(key, page, title, default, choices, summary, scope = Config.SECURITY_PACKAGE))
+        }
+        security(Config.KEY_CLEAN_HOME, Page.MANAGER, R.string.clean_home, false, summary = R.string.clean_home_summary)
+        security(Config.KEY_MANUAL_BLUR, Page.MANAGER, R.string.manual_blur, false, summary = R.string.manual_blur_summary)
+        security(Config.KEY_SUPPRESS_SIM_SUCCESS, Page.MANAGER, R.string.suppress_sim_success, false, summary = R.string.suppress_sim_success_summary)
+        security(Config.KEY_DISABLE_OFFLINE_CONFIG, Page.MANAGER, R.string.disable_offline_config, false, summary = R.string.disable_offline_config_summary)
+
+        security(Config.KEY_BATTERY_TEMPERATURE, Page.MANAGER, R.string.battery_temperature, false, summary = R.string.battery_temperature_summary)
+        security(Config.KEY_TEMPERATURE_DECIMALS, Page.MANAGER, R.string.temperature_decimals, Config.DEFAULT_TEMPERATURE_DECIMALS, R.array.temperature_decimals)
+        security(Config.KEY_TEMPERATURE_INTERVAL, Page.MANAGER, R.string.temperature_interval, Config.DEFAULT_TEMPERATURE_INTERVAL, R.array.temperature_intervals)
+        security(Config.KEY_MORE_BATTERY_INFO, Page.MANAGER, R.string.more_battery_info, false, summary = R.string.more_battery_info_summary)
+        security(Config.KEY_INFO_CYCLE_COUNT, Page.MANAGER, R.string.info_cycle_count, true)
+        security(Config.KEY_INFO_DESIGN_CAPACITY, Page.MANAGER, R.string.info_design_capacity, true)
+        security(Config.KEY_INFO_FULL_CAPACITY, Page.MANAGER, R.string.info_full_capacity, true)
+        security(Config.KEY_INFO_HEALTH, Page.MANAGER, R.string.info_health, true)
+        security(Config.KEY_INFO_CURRENT, Page.MANAGER, R.string.info_current, true)
+        security(Config.KEY_INFO_VOLTAGE, Page.MANAGER, R.string.info_voltage, true)
+        security(Config.KEY_DETAILED_USAGE, Page.MANAGER, R.string.detailed_usage, false, summary = R.string.detailed_usage_summary)
+        security(Config.KEY_WIRELESS_TOP_SPEED, Page.MANAGER, R.string.wireless_top_speed, false, summary = R.string.wireless_top_speed_summary)
+        security(Config.KEY_SAVER_KEEP_HAPTIC, Page.MANAGER, R.string.saver_keep_haptic, false, summary = R.string.saver_keep_haptic_summary)
+        security(Config.KEY_SAVER_KEEP_REFRESH, Page.MANAGER, R.string.saver_keep_refresh, false, summary = R.string.saver_keep_refresh_summary)
+
+        fun portal(key: String, title: Int, default: Any, choices: Int = 0, summary: Int = 0) {
+            add(Feature(key, Page.PORTAL, title, default, choices, summary, scope = Config.PORTAL_PACKAGE))
+        }
+        portal(Config.KEY_PORTAL_BROWSER_MODE, R.string.portal_browser_mode, 0, R.array.portal_browser_modes, summary = R.string.portal_browser_mode_summary)
+        portal(Config.KEY_PORTAL_SEARCH_ENGINE, R.string.portal_search_engine, 0, R.array.portal_search_engines, summary = R.string.portal_search_engine_summary)
+        portal(Config.KEY_PORTAL_SEARCH_URL, R.string.portal_search_url, "")
+        portal(Config.KEY_PORTAL_HIDE_COMMERCIAL, R.string.portal_hide_commercial, false, summary = R.string.portal_hide_commercial_summary)
+        portal(Config.KEY_PORTAL_COPY_TRIM, R.string.portal_copy_trim, false, summary = R.string.portal_copy_trim_summary)
+        portal(Config.KEY_PORTAL_DOUBLE_PRESS, R.string.portal_double_press, false, summary = R.string.portal_double_press_summary)
+        portal(Config.KEY_PORTAL_CLIPBOARD_MODE, R.string.portal_clipboard_mode, 0, R.array.portal_clipboard_modes, summary = R.string.portal_clipboard_mode_summary)
         add(Feature("navigation", Page.MAIN, R.string.bottom_bar, 1, R.array.navigation_styles, local = true))
         add(Feature("transition", Page.MAIN, R.string.page_transition, 0, R.array.transition_styles, local = true))
         add(Feature("theme", Page.MAIN, R.string.color_scheme, 0, R.array.themes, local = true))
@@ -129,6 +165,10 @@ internal object Features {
                 append(ctx.getString(feature.title)).append(' ').append(feature.path(ctx))
                 if (feature.summary != 0) append(' ').append(ctx.getString(feature.summary))
                 if (feature.choices != 0) append(' ').append(ctx.resources.getStringArray(feature.choices).joinToString(" "))
+                if (feature.page.layout != null) {
+                    append(' ').append(ctx.getString(R.string.layout_search_words))
+                    if (feature.page == Page.READINGS_LAYOUT) append(' ').append(ctx.getString(R.string.layout_reading_words))
+                }
             }
             SearchItem(feature, context.getString(feature.title), feature.path(context), words(context) + " " + words(other))
         }

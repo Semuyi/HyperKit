@@ -3,6 +3,8 @@ package io.github.semuyi.hyperkit.hook.systemui
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
+import io.github.semuyi.hyperkit.config.ElementLayout
+import io.github.semuyi.hyperkit.config.LayoutTarget
 import io.github.semuyi.hyperkit.config.SystemOption
 import io.github.semuyi.hyperkit.config.get
 import io.github.semuyi.hyperkit.hook.FeatureGuard
@@ -10,6 +12,7 @@ import io.github.semuyi.hyperkit.hook.HookSpec
 import io.github.libxposed.api.XposedInterface.Chain
 import java.lang.reflect.Field
 import java.lang.reflect.Method
+import java.util.EnumMap
 import java.util.concurrent.ConcurrentHashMap
 
 internal const val UI = "com.android.systemui"
@@ -25,6 +28,7 @@ internal class UiRuntime(
     val hooks = mutableListOf<HookSpec>()
     val main = Handler(Looper.getMainLooper())
     private val changes = mutableListOf<(String?) -> Unit>()
+    private val layouts = EnumMap<LayoutTarget, ElementLayout>(LayoutTarget::class.java)
     private val cleanup = Disposables()
     private val failures = ConcurrentHashMap.newKeySet<String>()
     val guard = FeatureGuard(prefs, ::logOnce) { key -> main.post { refresh(key) } }
@@ -37,6 +41,9 @@ internal class UiRuntime(
 
     operator fun get(option: SystemOption) = if (detached || guard.paused(option.key)) 0 else prefs[option]
     fun on(option: SystemOption) = this[option] != 0
+
+    /** All layout callbacks run on the main thread. Never parse a preference during drawing. */
+    operator fun get(target: LayoutTarget) = if (detached) target.defaults else layouts[target] ?: target.defaults
 
     private fun logOnce(error: Throwable) {
         val cause = error.cause ?: error
@@ -62,8 +69,8 @@ internal class UiRuntime(
         }
     }
 
-    fun watch(vararg options: SystemOption, action: () -> Unit) {
-        val keys = options.map { it.key }
+    fun watch(vararg options: SystemOption, layouts: Set<LayoutTarget> = emptySet(), action: () -> Unit) {
+        val keys = options.map { it.key } + layouts.map { it.key }
         onChange {
             if (it == null || it in keys) {
                 val option = options.singleOrNull()
@@ -84,7 +91,13 @@ internal class UiRuntime(
     }
 
     private fun refresh(key: String?) {
-        if (!detached) changes.forEach { safely { it(key) } }
+        if (detached) return
+        for (target in LayoutTarget.entries) {
+            if (key != null && key != target.key) continue
+            layouts.remove(target)
+            guard.run(target.key, site = "${target.key}/load") { layouts[target] = target.read(prefs) }
+        }
+        changes.forEach { safely { it(key) } }
     }
 
     fun stop() {

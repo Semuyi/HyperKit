@@ -33,12 +33,12 @@ import io.github.semuyi.hyperkit.config.Config
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
-import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.glass.glassSearchBarTransition
 import top.yukonga.miuix.kmp.glass.rememberGlassSearchBarAlpha
@@ -129,7 +129,7 @@ private fun LazyListScope.appRows(apps: List<AppInfo>?, settings: Settings, enab
         }
     } else {
         items(apps, key = { it.packageName }) { app ->
-            GlassCard(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+            Card(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
                 SwitchPreference(
                     checked = app.packageName in settings.extraApps,
                     enabled = enabled,

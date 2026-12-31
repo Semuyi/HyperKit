@@ -14,9 +14,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.semuyi.hyperkit.R
+import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
@@ -41,7 +41,7 @@ internal fun pageSource(page: Page, first: Boolean = false, last: Boolean = fals
 @Composable
 internal fun Section(title: String, topSpacing: Dp = 12.dp, content: @Composable ColumnScope.() -> Unit) {
     SmallTitle(text = title, modifier = Modifier.padding(top = topSpacing))
-    GlassCard(modifier = Modifier.padding(horizontal = 12.dp), content = content)
+    Card(modifier = Modifier.padding(horizontal = 12.dp), content = content)
 }
 
 @Composable

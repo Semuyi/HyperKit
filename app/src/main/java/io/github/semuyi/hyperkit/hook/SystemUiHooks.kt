@@ -10,6 +10,7 @@ import io.github.semuyi.hyperkit.config.Config
 import io.github.semuyi.hyperkit.config.SystemOption.HIDE_SLOT
 import io.github.semuyi.hyperkit.config.dataSimOnly
 import io.github.semuyi.hyperkit.hook.systemui.BatteryHooks
+import io.github.semuyi.hyperkit.hook.systemui.BarLayoutHooks
 import io.github.semuyi.hyperkit.hook.systemui.GestureHooks
 import io.github.semuyi.hyperkit.hook.systemui.LockHooks
 import io.github.semuyi.hyperkit.hook.systemui.TileHooks
@@ -54,6 +55,7 @@ internal class SystemUiHooks(
         ui.safely { SignalHooks(ui, bar).install() }
         ui.safely { SpeedHooks(ui, bar).install() }
         ui.safely { BatteryHooks(ui, bar).install() }
+        ui.safely { BarLayoutHooks(ui, bar).install() }
         ui.safely { GestureHooks(ui).install() }
         ui.safely { LockHooks(ui, bar).install() }
         ui.safely { TileHooks(ui, bar).install() }

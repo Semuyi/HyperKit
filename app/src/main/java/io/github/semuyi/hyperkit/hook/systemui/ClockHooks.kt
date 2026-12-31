@@ -8,6 +8,7 @@ import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.Display
 import android.widget.TextView
+import io.github.semuyi.hyperkit.config.LayoutTarget
 import io.github.semuyi.hyperkit.config.SystemOption.*
 import java.time.LocalDateTime
 import java.lang.ref.WeakReference
@@ -17,10 +18,14 @@ import java.util.WeakHashMap
 
 internal class ClockHooks(private val ui: UiRuntime, private val bar: PhoneBar) {
     private val options = arrayOf(SECONDS, DATE, PAD_HOUR, MERIDIEM, LANDSCAPE, TABULAR, FONT, WEIGHT, SIZE, ISLAND_CLOCK)
+    private val enabled get() = ui[LayoutTarget.CLOCK] != LayoutTarget.CLOCK.defaults || options.any(ui::on)
     private class Style(text: TextView) {
         val typeface: Typeface = text.typeface ?: Typeface.DEFAULT
         val size = text.textSize
         val features = text.fontFeatureSettings
+        val left = text.translationX
+        val top = text.translationY
+        var moved = false
     }
     private val original = WeakHashMap<TextView, Style>()
     private val formatters = mutableMapOf<String, DateTimeFormatter>()
@@ -42,7 +47,7 @@ internal class ClockHooks(private val ui: UiRuntime, private val bar: PhoneBar) 
         }
         ui.after("$VIEWS.MiuiClock", "updateTime", 0) {
             val clock = it.thisObject as TextView
-            if (clock.javaClass.name == "$VIEWS.MiuiClock" && clock.hasParent(BAR) && options.any(ui::on)) {
+            if (clock.javaClass.name == "$VIEWS.MiuiClock" && clock.hasParent(BAR) && enabled) {
                 bar.fromChild(clock)
                 draw(clock)
             }
@@ -54,7 +59,7 @@ internal class ClockHooks(private val ui: UiRuntime, private val bar: PhoneBar) 
                 ui.safely(ISLAND_CLOCK) { bar.view?.named("clock")?.call("updateTime") }
             }
         }
-        ui.watch(*options) {
+        ui.watch(*options, layouts = setOf(LayoutTarget.CLOCK)) {
             restore()
             redraw()
         }
@@ -69,13 +74,17 @@ internal class ClockHooks(private val ui: UiRuntime, private val bar: PhoneBar) 
             view.typeface = style.typeface
             view.fontFeatureSettings = style.features
             view.setTextSize(TypedValue.COMPLEX_UNIT_PX, style.size)
+            if (style.moved) {
+                view.translationX = style.left
+                view.translationY = style.top
+            }
             if (view.isAttachedToWindow) view.call("updateTime")
         }
     }
 
     private fun redraw() {
         ui.main.removeCallbacks(tick)
-        if (!options.any(ui::on)) return
+        if (!enabled) return
         val clock = active?.get()?.takeIf { it.isAttachedToWindow } ?: bar.view?.named("clock") as? TextView ?: return
         draw(clock)
     }
@@ -86,21 +95,20 @@ internal class ClockHooks(private val ui: UiRuntime, private val bar: PhoneBar) 
         val style = original.getOrPut(clock) { Style(clock) }
         val config = clock.resources.configuration
         val landscape = if (config.orientation == Configuration.ORIENTATION_LANDSCAPE) ui[LANDSCAPE] else 0
-        val font = when (ui[FONT]) {
-            1 -> Typeface.SANS_SERIF
-            2 -> Typeface.SERIF
-            3 -> Typeface.MONOSPACE
-            4 -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)
-            5 -> Typeface.create("sans-serif-rounded", Typeface.NORMAL)
-            else -> style.typeface
-        }
-        val weight = when (ui[WEIGHT]) { 1 -> 300; 2 -> 400; 3 -> 500; 4 -> 700; else -> font.weight }
-        val face = if (weight == font.weight) font else Typeface.create(font, weight, font.isItalic)
+        val face = clockTypeface(style.typeface, ui[FONT], ui[WEIGHT])
         if (clock.typeface != face) clock.typeface = face
         val features = if (ui.on(TABULAR)) "'tnum' 1, 'pnum' 0" else style.features
         if (clock.fontFeatureSettings != features) clock.fontFeatureSettings = features
-        val size = style.size + when (ui[SIZE]) { 1 -> -1; 2 -> -2; 3 -> 1; 4 -> 2; else -> 0 } * clock.resources.displayMetrics.density
+        val layout = ui[LayoutTarget.CLOCK].normal
+        val density = clock.resources.displayMetrics.density
+        val step = clockSizeStep(ui[SIZE])
+        val size = (style.size + step * density) * layout.factor
         if (size > 0 && clock.textSize != size) clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+        if (layout.x != 0 || layout.y != 0) {
+            clock.translationX = style.left + layout.x * density
+            clock.translationY = style.top + layout.y * density
+            style.moved = true
+        }
 
         val system24 = DateFormat.is24HourFormat(clock.context)
         val period = when (ui[MERIDIEM]) {

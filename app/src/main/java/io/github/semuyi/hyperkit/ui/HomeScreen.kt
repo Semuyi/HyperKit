@@ -13,8 +13,8 @@ import io.github.semuyi.hyperkit.config.Config
 import io.github.libxposed.service.XposedService
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.BasicComponentDefaults
-import top.yukonga.miuix.kmp.glass.GlassCard
-import top.yukonga.miuix.kmp.glass.GlassCardDefaults
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.preference.ArrowPreference
@@ -54,11 +54,18 @@ internal fun HomeScreen(
                 onClick = { open(Page.BARRAGE) },
             )
             FeaturePreference(
-                modifier = pageSource(Page.GALLERY, last = true),
-                packageName = Config.GALLERY_PACKAGE,
-                title = stringResource(R.string.gallery),
-                summary = stringResource(R.string.gallery_summary),
-                onClick = { open(Page.GALLERY) },
+                modifier = pageSource(Page.MANAGER),
+                packageName = Config.SECURITY_PACKAGE,
+                title = stringResource(R.string.security_center),
+                summary = stringResource(R.string.security_center_summary),
+                onClick = { open(Page.MANAGER) },
+            )
+            FeaturePreference(
+                modifier = pageSource(Page.PORTAL, last = true),
+                packageName = Config.PORTAL_PACKAGE,
+                title = stringResource(R.string.portal),
+                summary = stringResource(R.string.portal_summary),
+                onClick = { open(Page.PORTAL) },
             )
         }
     }
@@ -78,9 +85,9 @@ private fun FeaturePreference(packageName: String, title: String, summary: Strin
 @Composable
 private fun StatusCard(service: XposedService?) {
     val active = service != null
-    GlassCard(
+    Card(
         modifier = Modifier.padding(horizontal = 12.dp).padding(top = 12.dp),
-        colors = GlassCardDefaults.colors(
+        colors = CardDefaults.defaultColors(
             color = if (active) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.error,
         ),
     ) {

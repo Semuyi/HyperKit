@@ -90,9 +90,15 @@ internal object Backup {
                 is String -> {
                     val s = raw.jsonPrimitive.also { require(it.isString) }.content
                     if (s.isNotEmpty()) {
-                        if (key == ICON_ORDER) {
+                        val target = feature.page.layout
+                        if (target != null) {
+                            val layout = requireNotNull(target.parse(s))
+                            require(target.encode(layout) == s)
+                        } else if (key == ICON_ORDER) {
                             val icons = s.split(',')
                             require(icons.size == defaultIcons.size && icons.toSet() == defaultIcons.toSet())
+                        } else if (key == Config.KEY_PORTAL_SEARCH_URL) {
+                            require(Config.SEARCH_TEMPLATE.matches(s))
                         } else require(BarrageArea.parse(s)?.encode() == s)
                     }
                     s
@@ -197,6 +203,7 @@ internal fun Feature.describe(value: Any, resources: Resources): String = when {
     value is Int -> resources.getString(R.string.length_value, value)
     value is Set<*> -> if (value.isEmpty()) resources.getString(R.string.none_selected) else value.joinToString()
     value == "" -> resources.getString(R.string.backup_stock)
+    value is String && page.layout != null -> page.layout.describeLayout(resources, page.layout.parse(value) ?: page.layout.defaults)
     value is String && key != ICON_ORDER -> BarrageArea.parse(value)?.run {
         resources.getString(R.string.barrage_area_size, width, height, left, top)
     } ?: value

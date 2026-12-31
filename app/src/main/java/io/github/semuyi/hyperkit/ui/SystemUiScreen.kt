@@ -7,7 +7,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.semuyi.hyperkit.R
 import io.github.semuyi.hyperkit.config.SystemOption.*
-import top.yukonga.miuix.kmp.glass.GlassCard
+import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 
@@ -23,7 +23,7 @@ private fun PageRow(page: Page, title: Int, open: (Page) -> Unit, first: Boolean
 @Composable
 internal fun SystemUiScreen(open: (Page) -> Unit, onBack: () -> Unit) {
     PreferenceScreen(title = stringResource(R.string.system_ui), onBack = onBack) {
-        GlassCard(modifier = Modifier.padding(horizontal = 12.dp).padding(top = 12.dp)) {
+        Card(modifier = Modifier.padding(horizontal = 12.dp).padding(top = 12.dp)) {
             PageRow(Page.STATUS_BAR, R.string.status_bar, open, first = true)
             PageRow(Page.NOTIFICATIONS, R.string.notifications, open)
             PageRow(Page.ISLAND, R.string.island, open)
@@ -48,7 +48,7 @@ internal fun IslandScreen(settings: Settings, onBack: () -> Unit) = with(setting
 }
 
 @Composable
-internal fun ControlScreen(settings: Settings, onBack: () -> Unit) = with(settings) {
+internal fun ControlScreen(settings: Settings, open: (Page) -> Unit, onBack: () -> Unit) = with(settings) {
     PreferenceScreen(stringResource(R.string.control_center), onBack) {
         Section(stringResource(R.string.panel_layout), 0.dp) {
             Option(TILE_COLUMNS)
@@ -57,7 +57,9 @@ internal fun ControlScreen(settings: Settings, onBack: () -> Unit) = with(settin
         }
         Section(stringResource(R.string.sliders)) {
             Option(BRIGHTNESS)
+            LayoutRow(Page.BRIGHTNESS_LAYOUT, open)
             Option(VOLUME)
+            LayoutRow(Page.VOLUME_LAYOUT, open, last = true)
         }
         QuickTiles()
     }

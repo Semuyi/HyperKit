@@ -10,6 +10,8 @@ import androidx.core.content.edit
 import io.github.semuyi.hyperkit.config.Config
 import io.github.semuyi.hyperkit.config.BarrageArea
 import io.github.semuyi.hyperkit.config.ICON_ORDER
+import io.github.semuyi.hyperkit.config.ElementLayout
+import io.github.semuyi.hyperkit.config.LayoutTarget
 import io.github.semuyi.hyperkit.config.orderedIcons
 import io.github.semuyi.hyperkit.config.SystemOption
 import io.github.semuyi.hyperkit.config.get
@@ -38,6 +40,21 @@ class Settings(internal val prefs: SharedPreferences?) {
     }
 
     internal operator fun get(option: SystemOption) = options.getValue(option)
+
+    private val layouts = mutableStateMapOf<LayoutTarget, ElementLayout>().apply {
+        for (target in LayoutTarget.entries) put(target, target.read(prefs))
+    }
+
+    internal operator fun get(target: LayoutTarget) = layouts.getValue(target)
+
+    internal fun setLayout(target: LayoutTarget, value: ElementLayout) {
+        if (prefs == null || layouts[target] == value) return
+        val encoded = target.encode(value)
+        layouts[target] = value
+        prefs.edit {
+            if (encoded.isEmpty()) remove(target.key) else putString(target.key, encoded)
+        }
+    }
 
     private var storedOrder by mutableStateOf(prefs?.getString(ICON_ORDER, null).orEmpty())
     internal val iconOrder get() = orderedIcons(storedOrder, this[SystemOption.SWAP_NETWORK] != 0)
@@ -148,5 +165,45 @@ class Settings(internal val prefs: SharedPreferences?) {
     fun setExtraApp(packageName: String, enabled: Boolean) {
         extraApps = if (enabled) extraApps + packageName else extraApps - packageName
         prefs?.edit { putStringSet(Config.KEY_EXTRA_APPS, HashSet(extraApps)) }
+    }
+
+    private val securityFlags = mutableStateMapOf<String, Boolean>().apply {
+        for (key in Config.SECURITY_BOOLEAN_KEYS + Config.PORTAL_BOOLEAN_KEYS) {
+            put(key, prefs?.getBoolean(key, Config.booleanDefault(key)) ?: Config.booleanDefault(key))
+        }
+    }
+
+    private val securityChoices = mutableStateMapOf<String, Int>().apply {
+        for (key in Config.SECURITY_CHOICE_KEYS + Config.PORTAL_CHOICE_KEYS) {
+            put(key, prefs?.getInt(key, Config.intDefault(key)) ?: Config.intDefault(key))
+        }
+    }
+
+    private val portalText = mutableStateMapOf<String, String>().apply {
+        for (key in Config.PORTAL_TEXT_KEYS) put(key, prefs?.getString(key, null).orEmpty())
+    }
+
+    fun flag(key: String): Boolean = securityFlags.getValue(key)
+
+    fun setFlag(key: String, value: Boolean) {
+        if (prefs == null || securityFlags[key] == value) return
+        securityFlags[key] = value
+        prefs.edit { putBoolean(key, value) }
+    }
+
+    fun choice(key: String): Int = securityChoices.getValue(key)
+
+    fun setChoice(key: String, value: Int) {
+        if (prefs == null || securityChoices[key] == value) return
+        securityChoices[key] = value
+        prefs.edit { putInt(key, value) }
+    }
+
+    fun text(key: String): String = portalText.getValue(key)
+
+    fun setText(key: String, value: String) {
+        if (prefs == null || portalText[key] == value) return
+        portalText[key] = value
+        prefs.edit { if (value.isEmpty()) remove(key) else putString(key, value) }
     }
 }

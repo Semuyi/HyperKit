@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="portal">传送门</string>
+    <string name="portal_summary">链接打开方式、全网搜索、复制与推荐卡片</string>
+
+    <string name="section_portal_link">链接与搜索</string>
+    <string name="portal_browser_mode">链接打开方式</string>
+    <string name="portal_browser_mode_summary">推荐卡片和搜索结果点击后的跳转行为</string>
+    <array name="portal_browser_modes">
+        <item>小米浏览器（默认）</item>
+        <item>系统默认浏览器</item>
+        <item>每次询问</item>
+    </array>
+
+    <string name="portal_search_engine">全网搜索引擎</string>
+    <string name="portal_search_engine_summary">选中文字后「搜索」按钮使用的引擎</string>
+    <array name="portal_search_engines">
+        <item>全局搜索（默认）</item>
+        <item>必应</item>
+        <item>Google</item>
+        <item>百度</item>
+        <item>自定义</item>
+    </array>
+    <string name="portal_search_url">自定义搜索链接</string>
+    <string name="portal_search_url_hint">以 http 开头，用 %s 代替搜索词，例如 https://www.zhihu.com/search?type=content&amp;q=%s</string>
+
+    <string name="section_portal_content">卡片与内容</string>
+    <string name="portal_hide_commercial">过滤购物推荐</string>
+    <string name="portal_hide_commercial_summary">识别结果不再出现购物比价等商业推广卡片</string>
+    <string name="portal_copy_trim">复制去除多余空格</string>
+    <string name="portal_copy_trim_summary">复制分词选中的文字时清理标点旁和重复的空格</string>
+
+    <string name="portal_clipboard_mode">复制弹窗去重</string>
+    <string name="portal_clipboard_mode_summary">复制时传送门气泡与系统「复制直达」二选一；超级岛优先会禁用传送门复制推荐气泡</string>
+    <array name="portal_clipboard_modes">
+        <item>跟随传送门设置（默认）</item>
+        <item>超级岛优先</item>
+    </array>
+
+    <string name="section_portal_gesture">手势</string>
+    <string name="portal_double_press">强制开启双击抓取</string>
+    <string name="portal_double_press_summary">把双击抓取上报为受支持，供长按/双击模式切换选择</string>
+</resources>

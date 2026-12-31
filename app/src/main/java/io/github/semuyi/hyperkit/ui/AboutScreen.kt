@@ -54,7 +54,7 @@ private const val REPOSITORY = "Semuyi/HyperKit"
 private val DEVELOPERS = listOf("Semuyi", "MiChongs")
 
 @Composable
-fun AboutScreen(onOpenLicenses: () -> Unit) {
+fun AboutScreen(animate: Boolean = true, onOpenLicenses: () -> Unit) {
     val scrollBehavior = MiuixScrollBehavior()
     val listState = rememberLazyListState()
     // The page is sampled by the bar, the effect alone by the app name drawn on top of it.
@@ -90,7 +90,7 @@ fun AboutScreen(onOpenLicenses: () -> Unit) {
         },
     ) { padding ->
         BgEffectBackground(
-            dynamicBackground = true,
+            dynamicBackground = animate,
             modifier = Modifier.fillMaxSize().layerBackdrop(pageBackdrop),
             bgModifier = Modifier.layerBackdrop(effectBackdrop),
             isFullSize = true,

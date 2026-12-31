@@ -21,22 +21,24 @@ internal fun SignalScreen(settings: Settings, onBack: () -> Unit) = with(setting
 }
 
 @Composable
-internal fun NetworkScreen(settings: Settings, onBack: () -> Unit) = with(settings) {
+internal fun NetworkScreen(settings: Settings, open: (Page) -> Unit, onBack: () -> Unit) = with(settings) {
     PreferenceScreen(stringResource(R.string.wifi_speed), onBack) {
         Section(stringResource(R.string.wifi), 0.dp) {
             Option(WIFI_STANDARD)
             Option(WIFI_STYLE)
             Option(SWAP_NETWORK)
+            LayoutRow(Page.WIFI_BADGE_LAYOUT, open, last = true)
         }
         Section(stringResource(R.string.speed)) {
             Option(SPEED_LINES)
             Option(SPEED_INTERVAL)
+            LayoutRow(Page.SPEED_LAYOUT, open, last = true)
         }
     }
 }
 
 @Composable
-internal fun ClockScreen(settings: Settings, onBack: () -> Unit) = with(settings) {
+internal fun ClockScreen(settings: Settings, open: (Page) -> Unit, onBack: () -> Unit) = with(settings) {
     PreferenceScreen(stringResource(R.string.clock), onBack) {
         Section(stringResource(R.string.clock_format), 0.dp) {
             Option(SECONDS)
@@ -51,6 +53,7 @@ internal fun ClockScreen(settings: Settings, onBack: () -> Unit) = with(settings
             Option(FONT)
             Option(WEIGHT)
             Option(SIZE)
+            LayoutRow(Page.CLOCK_LAYOUT, open, last = true)
         }
     }
 }
@@ -70,19 +73,22 @@ internal fun IconsScreen(settings: Settings, openOrder: () -> Unit, onBack: () -
 }
 
 @Composable
-internal fun BatteryScreen(settings: Settings, onBack: () -> Unit) = with(settings) {
+internal fun BatteryScreen(settings: Settings, open: (Page) -> Unit, onBack: () -> Unit) = with(settings) {
     PreferenceScreen(stringResource(R.string.battery), onBack) {
         Section(stringResource(R.string.layout_section), 0.dp) {
             Option(BATTERY_STYLE)
             Option(SHADE_BATTERY)
             Option(PERCENT_SIGN)
             Option(HIDE_BOLT)
+            LayoutRow(Page.BATTERY_DIGITS_LAYOUT, open)
+            LayoutRow(Page.PERCENT_LAYOUT, open, last = true)
         }
         Section(stringResource(R.string.power_group)) {
             Option(POWER)
             Option(TEMPERATURE)
             Option(CURRENT)
             Option(POWER_LINES)
+            LayoutRow(Page.READINGS_LAYOUT, open, last = true)
         }
     }
 }
