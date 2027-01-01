@@ -64,6 +64,9 @@ object Config {
     const val KEY_PORTAL_HIDE_COMMERCIAL = "portal_hide_commercial"
     const val KEY_PORTAL_DOUBLE_PRESS = "portal_double_press"
     const val KEY_PORTAL_CLIPBOARD_MODE = "portal_clipboard_mode"
+    const val KEY_PORTAL_TEXT_EASY = "portal_text_easy"
+    const val KEY_PORTAL_LONG_PRESS = "portal_long_press"
+    const val KEY_PORTAL_STATION = "portal_station"
 
     /** Replacement templates for the portal global-search button; null keeps the stock intent. */
     val PORTAL_SEARCH_TEMPLATES = listOf(
@@ -96,11 +99,12 @@ object Config {
     val PORTAL_KEYS = setOf(
         KEY_PORTAL_BROWSER_MODE, KEY_PORTAL_SEARCH_ENGINE, KEY_PORTAL_COPY_TRIM,
         KEY_PORTAL_HIDE_COMMERCIAL, KEY_PORTAL_DOUBLE_PRESS, KEY_PORTAL_CLIPBOARD_MODE,
+        KEY_PORTAL_TEXT_EASY, KEY_PORTAL_LONG_PRESS, KEY_PORTAL_STATION,
     )
     val PORTAL_CHOICE_KEYS = setOf(KEY_PORTAL_BROWSER_MODE, KEY_PORTAL_SEARCH_ENGINE, KEY_PORTAL_CLIPBOARD_MODE)
     val PORTAL_BOOLEAN_KEYS = PORTAL_KEYS - PORTAL_CHOICE_KEYS
 
-    fun booleanDefault(key: String): Boolean = key in SECURITY_TRUE_BY_DEFAULT
+    fun booleanDefault(key: String): Boolean = key in SECURITY_TRUE_BY_DEFAULT || key == KEY_PORTAL_STATION
 
     val SECURITY_CHOICE_KEYS = setOf(KEY_TEMPERATURE_DECIMALS, KEY_TEMPERATURE_INTERVAL)
     val SECURITY_BOOLEAN_KEYS = SECURITY_KEYS - SECURITY_CHOICE_KEYS

@@ -98,6 +98,7 @@ internal object Features {
         add(Feature(ICON_ORDER, Page.ORDER, R.string.icon_order, "", scope = Config.SYSTEM_UI_PACKAGE))
         add(Feature("tile_5g", Page.CONTROL, R.string.tile_add_five_g))
         add(Feature("tile_sunlight", Page.CONTROL, R.string.tile_add_sunlight))
+        add(Feature("tile_station", Page.CONTROL, R.string.tile_add_station))
         fun barrage(key: String, title: Int, default: Any, page: Page = Page.BARRAGE, summary: Int = 0) {
             add(Feature(key, page, title, default, summary = summary, scope = Config.BARRAGE_PACKAGE))
         }
@@ -145,6 +146,10 @@ internal object Features {
         portal(Config.KEY_PORTAL_COPY_TRIM, R.string.portal_copy_trim, false, summary = R.string.portal_copy_trim_summary)
         portal(Config.KEY_PORTAL_DOUBLE_PRESS, R.string.portal_double_press, false, summary = R.string.portal_double_press_summary)
         portal(Config.KEY_PORTAL_CLIPBOARD_MODE, R.string.portal_clipboard_mode, 0, R.array.portal_clipboard_modes, summary = R.string.portal_clipboard_mode_summary)
+        portal(Config.KEY_PORTAL_TEXT_EASY, R.string.portal_text_easy, false, summary = R.string.portal_text_easy_summary)
+        portal(Config.KEY_PORTAL_LONG_PRESS, R.string.portal_long_press, false, summary = R.string.portal_long_press_summary)
+        portal(Config.KEY_PORTAL_STATION, R.string.station, true, summary = R.string.station_summary)
+        add(Feature("station_open", Page.STATION, R.string.station_open, summary = R.string.station_open_summary))
         add(Feature("navigation", Page.MAIN, R.string.bottom_bar, 1, R.array.navigation_styles, local = true))
         add(Feature("transition", Page.MAIN, R.string.page_transition, 0, R.array.transition_styles, local = true))
         add(Feature("theme", Page.MAIN, R.string.color_scheme, 0, R.array.themes, local = true))

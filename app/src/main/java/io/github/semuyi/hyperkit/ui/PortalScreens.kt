@@ -46,7 +46,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 
 @Composable
-internal fun PortalScreen(settings: Settings, onBack: () -> Unit) = with(settings) {
+internal fun PortalScreen(settings: Settings, onOpenStation: () -> Unit, onBack: () -> Unit) = with(settings) {
     PreferenceScreen(stringResource(R.string.portal), onBack) {
         Section(stringResource(R.string.section_portal_link), 0.dp) {
             ChoiceRow(Config.KEY_PORTAL_BROWSER_MODE)
@@ -59,6 +59,15 @@ internal fun PortalScreen(settings: Settings, onBack: () -> Unit) = with(setting
             ChoiceRow(Config.KEY_PORTAL_CLIPBOARD_MODE)
             FlagRow(Config.KEY_PORTAL_HIDE_COMMERCIAL)
             FlagRow(Config.KEY_PORTAL_COPY_TRIM)
+            FlagRow(Config.KEY_PORTAL_TEXT_EASY)
+            FlagRow(Config.KEY_PORTAL_LONG_PRESS)
+            FlagRow(Config.KEY_PORTAL_STATION)
+            ArrowPreference(
+                modifier = searchAnchor(R.string.station_open),
+                title = stringResource(R.string.station_open),
+                summary = stringResource(R.string.station_open_summary),
+                onClick = onOpenStation,
+            )
         }
         Section(stringResource(R.string.section_portal_gesture)) {
             FlagRow(Config.KEY_PORTAL_DOUBLE_PRESS)

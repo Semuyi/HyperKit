@@ -5,7 +5,9 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
 import io.github.semuyi.hyperkit.config.Config
+import io.github.semuyi.hyperkit.hook.portal.PortalStationHooks
 import io.github.semuyi.hyperkit.hook.portal.PortalTargets
+import io.github.semuyi.hyperkit.hook.portal.PortalTextHooks
 import io.github.semuyi.hyperkit.hook.securitycenter.ScFlags
 import io.github.semuyi.hyperkit.hook.securitycenter.callMethodIfPresent
 import io.github.semuyi.hyperkit.hook.securitycenter.optionalHook
@@ -26,6 +28,8 @@ internal class PortalHooks(
 ) {
     private val ui = UiRuntime(loader, prefs, report)
     private val flags = ScFlags(prefs, ui.guard)
+    private val text = PortalTextHooks(loader, ui, flags)
+    private val station = PortalStationHooks(loader, ui, flags)
 
     init {
         ui.start()
@@ -39,6 +43,8 @@ internal class PortalHooks(
         doublePressSupport()
         trackingOff()
         clipboardPriority()
+        text.install()
+        station.install()
         return ui.hooks
     }
 

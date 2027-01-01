@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="portal">Portal</string>
-    <string name="portal_summary">Link opening, global search, copying and recommendation cards</string>
+    <string name="portal_summary">Link opening, global search, copying, recommendation cards and Station</string>
 
     <string name="section_portal_link">Links and search</string>
     <string name="portal_browser_mode">Link open behavior</string>
@@ -29,6 +29,10 @@
     <string name="portal_hide_commercial_summary">Recognition results no longer show commercial promotion cards</string>
     <string name="portal_copy_trim">Trim spaces when copying</string>
     <string name="portal_copy_trim_summary">Strip spaces around punctuation and repeats when copying selected words</string>
+    <string name="portal_text_easy">Text actions without selecting</string>
+    <string name="portal_text_easy_summary">Keep Search, Copy and Translate enabled; using them with nothing selected uses all recognized text</string>
+    <string name="portal_long_press">Long-press copy or share</string>
+    <string name="portal_long_press_summary">Long-press Copy to copy all recognized text; long-press Select all to share selected or all text</string>
 
     <string name="portal_clipboard_mode">Duplicate copy popups</string>
     <string name="portal_clipboard_mode_summary">Pick one between portal bubbles and the system copy-through sheet; Super island first disables portal copy recommendations</string>

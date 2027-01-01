@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.TextView
 import io.github.semuyi.hyperkit.config.SystemOption.SPEED_INTERVAL
 import io.github.semuyi.hyperkit.config.SystemOption.SPEED_LINES
+import io.github.libxposed.api.XposedInterface.Chain
 import java.lang.ref.WeakReference
 
 internal class SpeedHooks(private val ui: UiRuntime, private val bar: PhoneBar) {
@@ -19,32 +20,20 @@ internal class SpeedHooks(private val ui: UiRuntime, private val bar: PhoneBar) 
     private val delays = longArrayOf(0L, 500L, 1000L, 2000L, 3000L, 5000L, 8000L)
 
     fun install() {
-        ui.after("$SB.policy.NetworkSpeedController\$5", "handleMessage", 1) { chain ->
-            if ((chain.getArg(0) as Message).what != SAMPLE) return@after
-            val handler = chain.thisObject as Handler
-            if (background?.get() !== handler) background = WeakReference(handler)
-            val delay = delays.getOrNull(ui[SPEED_INTERVAL]) ?: 0L
-            if (delay > 0 && handler.hasMessages(SAMPLE)) {
-                handler.removeMessages(SAMPLE)
-                handler.sendEmptyMessageDelayed(SAMPLE, delay)
-            }
-            if (!ui.on(SPEED_LINES)) {
-                previous = null
-                return@after
-            }
-            val sample = Traffic(SystemClock.elapsedRealtime(), TrafficStats.getTotalTxBytes(), TrafficStats.getTotalRxBytes())
-            val lines = sample.speedsSince(previous)
-            previous = sample
-            if (lines != null) ui.main.post {
-                if (ui.on(SPEED_LINES)) ui.safely {
-                    display = lines
-                    refresh()
-                }
-            }
+        val controllers = listOf("$SB.policy.NetworkSpeedController\$5", "$SB.policy.NetworkSpeedController\$4")
+        val handler = controllers.firstNotNullOfOrNull { ui.methodOrNull(it, "handleMessage", 1) }
+        if (handler == null) {
+            ui.missing("network speed sampling", *controllers.toTypedArray())
+        } else {
+            ui.after(handler, ::sample)
         }
-        ui.after("$VIEWS.NetworkSpeedView", "updateNetworkSpeed\$1", 0) { chain ->
-            if (ui.on(SPEED_LINES)) render(chain.thisObject as View)
+        var rendered = 0
+        for (name in UPDATE_METHODS) {
+            if (ui.afterIfPresent("$VIEWS.NetworkSpeedView", name, 0) { chain ->
+                    if (ui.on(SPEED_LINES)) ui.safely { render(chain.thisObject as View) }
+                }) rendered++
         }
+        if (rendered == 0) ui.missing("network speed rendering", *UPDATE_METHODS)
         ui.watch(SPEED_LINES, SPEED_INTERVAL) {
             if (!ui.on(SPEED_LINES)) display = null
             refresh()
@@ -59,11 +48,35 @@ internal class SpeedHooks(private val ui: UiRuntime, private val bar: PhoneBar) 
         ui.onDispose { refresh() }
     }
 
+    private fun sample(chain: Chain) {
+        if ((chain.getArg(0) as? Message)?.what != SAMPLE) return
+        val handler = chain.thisObject as? Handler ?: return
+        if (background?.get() !== handler) background = WeakReference(handler)
+        val delay = delays.getOrNull(ui[SPEED_INTERVAL]) ?: 0L
+        if (delay > 0 && handler.hasMessages(SAMPLE)) {
+            handler.removeMessages(SAMPLE)
+            handler.sendEmptyMessageDelayed(SAMPLE, delay)
+        }
+        if (!ui.on(SPEED_LINES)) {
+            previous = null
+            return
+        }
+        val sample = Traffic(SystemClock.elapsedRealtime(), TrafficStats.getTotalTxBytes(), TrafficStats.getTotalRxBytes())
+        val lines = sample.speedsSince(previous)
+        previous = sample
+        if (lines != null) ui.main.post {
+            if (ui.on(SPEED_LINES)) ui.safely {
+                display = lines
+                refresh()
+            }
+        }
+    }
+
     private fun refresh() {
         val enabled = ui.on(SPEED_LINES)
         if (!enabled && !changed) return
         bar.view?.childrenOfType("$VIEWS.NetworkSpeedView")?.forEach { view ->
-            if (enabled) render(view) else view.call("updateNetworkSpeed\$1")
+            if (enabled) render(view) else ui.safely { ui.invokeAny(view, *UPDATE_METHODS) }
         }
         changed = enabled
     }
@@ -79,5 +92,8 @@ internal class SpeedHooks(private val ui: UiRuntime, private val bar: PhoneBar) 
         changed = true
     }
 
-    private companion object { const val SAMPLE = 200001 }
+    private companion object {
+        const val SAMPLE = 200001
+        val UPDATE_METHODS = arrayOf("updateNetworkSpeed\$1", "updateNetworkSpeed")
+    }
 }

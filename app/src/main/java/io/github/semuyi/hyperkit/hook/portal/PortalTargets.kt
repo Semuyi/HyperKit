@@ -33,4 +33,22 @@ internal object PortalTargets {
     /** Gate of the copy-recommend bubbles; the settings checkbox reads the same method. */
     const val SETTING_UTILS = "com.miui.contentextension.utils.TaplusSettingUtils"
     const val IS_CLIPBOARD_OPEN = "isClipboardSettingOpen"
+
+    /** Expanded recognition cards whose action rows host the Station action. */
+    const val IMAGE_CARD = "com.miui.contentextension.text.cardview.TaplusRecognitionExpandedImageCard"
+    const val TEXT_CARD = "com.miui.contentextension.text.cardview.TaplusRecognitionExpandedTextCard"
+    const val REFRESH = "refresh"
+    const val ENABLE_OPERATIONS = "enableOperations"
+    const val UPDATE_SEGMENTS = "updateSegments"
+    const val ON_SEARCH_CHANGED = "onSearchChanged"
+
+    /** Segment adapter behind the text card: selected/all word access and operations state. */
+    const val SEGMENT_ADAPTER = "com.miui.contentextension.text.adapter.TaplusSegmentAdapter"
+    const val GET_SELECTED_WORDS = "getSelectedWords"
+    const val GET_SELECTED_WORDS_WITH_SPLIT = "getSelectedWordsWithSplit"
+
+    /** Holds the recognized bitmap and closes the portal task after Station captures it. */
+    const val CONTENT_SERVICE = "com.miui.contentextension.services.TextContentExtensionService"
+    const val SERVICE_CANCEL_EVENT = "com.miui.contentextension.text.TaplusServiceCancelEvent"
+    const val EVENT_BUS = "org.greenrobot.eventbus.EventBus"
 }

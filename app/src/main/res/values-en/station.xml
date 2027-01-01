@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="station">Station</string>
+    <string name="station_summary">Keep recognized images and text to preview, share, copy and export anytime</string>
+    <string name="station_action">Station</string>
+    <string name="station_action_description">Save to Station</string>
+    <string name="station_saved_feedback">Saved to Station · View</string>
+    <string name="station_save_failed">Could not save to Station</string>
+    <string name="station_open">Open Station</string>
+    <string name="station_open_summary">View saved images and text</string>
+
+    <string name="station_empty">Station is empty</string>
+    <string name="station_empty_hint">Long-press to recognize an image or text, then tap Station on the card to keep it here</string>
+    <string name="station_tab_images">Images</string>
+    <string name="station_tab_texts">Text</string>
+    <plurals name="station_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <string name="station_retention_hint">Keeps up to 99 items and clears them after 30 days</string>
+    <string name="station_no_images">No saved images yet</string>
+    <string name="station_no_texts">No saved text yet</string>
+    <string name="station_image_missing">Image unavailable</string>
+    <string name="station_image_desc">Image %1$s</string>
+
+    <string name="station_preview">Image preview</string>
+    <string name="station_share">Share</string>
+    <string name="station_copy">Copy</string>
+    <string name="station_export">Export</string>
+    <string name="station_delete">Delete</string>
+    <string name="station_clear">Clear Station</string>
+    <string name="station_close">Close</string>
+
+    <string name="station_clear_confirm_title">Clear Station?</string>
+    <plurals name="station_clear_confirm_summary">
+        <item quantity="one">This removes %1$d item and cannot be undone</item>
+        <item quantity="other">This removes all %1$d items and cannot be undone</item>
+    </plurals>
+    <string name="station_clear_confirm_action">Clear</string>
+    <string name="station_delete_confirm_title">Delete this item?</string>
+    <string name="station_delete_confirm_summary">This cannot be undone</string>
+
+    <string name="station_copied">Copied to clipboard</string>
+    <string name="station_copy_failed">Copy failed</string>
+    <string name="station_share_failed">No app available to share</string>
+    <string name="station_export_done">Saved to gallery</string>
+    <string name="station_export_failed">Export failed</string>
+</resources>

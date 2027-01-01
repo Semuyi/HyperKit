@@ -25,27 +25,78 @@ internal class NotificationHooks(private val ui: UiRuntime) {
     private var dismiss: WeakReference<Any>? = null
 
     fun install() {
-        ui.safely { installClicks() }
-        ui.hook("$NOTIF.policy.AppMiniWindowManagerImpl", "canNotificationSlide", 2, ::slide)
-        ui.hook("$UI.shade.NotificationDismissViewController", "updateAppearance\$1", 0) { chain ->
-            chain.thisObject?.let {
-                dismiss = WeakReference(it)
-                if (ui.on(HIDE_CLEAR)) ui.safely(HIDE_CLEAR) { it.write("show", false) }
-            }
-            chain.proceed()
+        installClicks()
+        val slides = listOf("$NOTIF.policy.AppMiniWindowManagerImpl", "$NOTIF.policy.AppMiniWindowManager")
+        var installedSlide = 0
+        for (type in slides) {
+            if (ui.hookIfPresent(type, "canNotificationSlide", 2, ::slide)) installedSlide++
         }
-        ui.watch(HIDE_CLEAR) { dismiss?.get()?.call("updateShow") }
-        ui.onDispose { dismiss?.get()?.call("updateShow") }
+        if (installedSlide == 0) ui.missing("notification slide", *slides.toTypedArray())
+        val clear = ui.hookIfPresent(
+            "$UI.shade.NotificationDismissViewController",
+            "updateAppearance\$1",
+            0,
+        ) { chain ->
+            val instance = chain.thisObject
+            if (instance == null) return@hookIfPresent chain.proceed()
+            dismiss = WeakReference(instance)
+            if (!ui.on(HIDE_CLEAR)) return@hookIfPresent chain.proceed()
+            var original: Any? = null
+            val hidden = ui.guard.run(HIDE_CLEAR.key) {
+                original = instance.read("show")
+                instance.write("show", false)
+            }
+            if (!hidden) return@hookIfPresent chain.proceed()
+            try {
+                chain.proceed()
+            } finally {
+                // Keep the stock field intact so disabling the feature restores the button.
+                ui.safely { instance.write("show", original) }
+            }
+        }
+        if (!clear) ui.missing(
+            "clear-all button",
+            "$UI.shade.NotificationDismissViewController#updateAppearance\$1/0",
+        )
+        ui.watch(HIDE_CLEAR) { restoreDismiss() }
+        ui.onDispose { restoreDismiss() }
     }
 
     private fun installClicks() {
         val starter = "$SB.phone.StatusBarNotificationActivityStarter"
-        val click = ui.method("$NOTIF.collection.NotificationEntryAdapter", "onEntryClicked", 1)
-        val start = ui.method(starter, "startNotificationIntentPublic", 7)
-        val send = ui.method("${starter}InjectorImpl\$startNotificationIntentInjected\$1", "run", 0)
+        val modernClick = ui.methodOrNull("$NOTIF.collection.NotificationEntryAdapter", "onEntryClicked", 1)
+        if (modernClick != null) {
+            installModernClicks(modernClick, starter)
+        } else {
+            installLegacyClicks(starter)
+        }
+        ui.watch(CLICK_WINDOW) { clicks.clear() }
+        ui.onDispose { clicks.clear() }
+    }
+
+    /** HyperOS 4: the entry adapter prepares clicks and an injected task carries the options bundle. */
+    private fun installModernClicks(click: java.lang.reflect.Method, starter: String) {
+        val start = ui.methodOrNull(starter, "startNotificationIntentPublic", 7)
+        val send = ui.methodOrNull("${starter}InjectorImpl\$startNotificationIntentInjected\$1", "run", 0)
         ui.hook(click) { chain ->
-            if (ui.on(CLICK_WINDOW)) ui.safely(CLICK_WINDOW) { prepare(chain) }
+            if (ui.on(CLICK_WINDOW)) ui.safely(CLICK_WINDOW) {
+                val adapter = chain.thisObject ?: return@safely
+                val entry = adapter.read("entry") ?: return@safely
+                clicks.remove(entry)
+                val row = chain.getArg(0) as? View ?: return@safely
+                val window = adapter.read("notificationActivityStarter")
+                    ?.read("mNotificationShadeWindowController")
+                prepare(entry, row, window)
+            }
             chain.proceed()
+        }
+        if (start == null || send == null) {
+            ui.missing(
+                "notification click send",
+                "$starter#startNotificationIntentPublic/7",
+                "${starter}InjectorImpl\$startNotificationIntentInjected\$1#run/0",
+            )
+            return
         }
         ui.hook(start) { chain ->
             val match = find(chain.getArg(2), chain.getArg(0))
@@ -68,8 +119,82 @@ internal class NotificationHooks(private val ui: UiRuntime) {
             }
             chain.proceed()
         }
-        ui.watch(CLICK_WINDOW) { clicks.clear() }
-        ui.onDispose { clicks.clear() }
+    }
+
+    /** HyperOS 3: clicks go directly through the activity starter and PendingIntentSender. */
+    private fun installLegacyClicks(starter: String) {
+        val click = ui.methodOrNull(starter, "onNotificationClicked", 2)
+        val start = ui.methodOrNull(starter, "startNotificationIntent", 7)
+        val sendSync = ui.methodOrNull("$SB.phone.PendingIntentSender", "invokeSendSync", 4)
+        val sendAsync = ui.methodOrNull("$SB.phone.PendingIntentSender", "invokeWithMethodHandle", 4)
+        if (click == null) {
+            ui.missing(
+                "notification click",
+                "$NOTIF.collection.NotificationEntryAdapter#onEntryClicked/1",
+                "$starter#onNotificationClicked/2",
+            )
+            return
+        }
+        ui.hook(click) { chain ->
+            if (ui.on(CLICK_WINDOW)) ui.safely(CLICK_WINDOW) {
+                val instance = chain.thisObject ?: return@safely
+                val entry = chain.getArg(0) ?: return@safely
+                clicks.remove(entry)
+                val row = chain.getArg(1) as? View ?: return@safely
+                val window = instance.read("mNotificationShadeWindowController")
+                prepare(entry, row, window)
+            }
+            chain.proceed()
+        }
+        if (start == null || (sendSync == null && sendAsync == null)) {
+            ui.missing(
+                "notification click send",
+                "$starter#startNotificationIntent/7",
+                "$SB.phone.PendingIntentSender#invokeSendSync/4",
+                "$SB.phone.PendingIntentSender#invokeWithMethodHandle/4",
+            )
+            return
+        }
+        ui.hook(start) { chain ->
+            val match = find(chain.getArg(2), chain.getArg(0))
+            if (match == null) chain.proceed()
+            else {
+                val args = chain.args.toTypedArray()
+                if (args.size > 4) args[4] = false
+                chain.proceed(args)
+            }
+        }
+        if (sendSync != null) ui.hook(sendSync) { chain ->
+            if (clicks.isNotEmpty()) ui.safely(CLICK_WINDOW) {
+                val entry = chain.getArg(3)
+                val match = find(entry, chain.getArg(0)) ?: return@safely
+                clicks.remove(entry)
+                (chain.getArg(2) as? Bundle)?.putAll(match.options)
+            }
+            chain.proceed()
+        }
+        if (sendAsync != null) ui.hook(sendAsync) { chain ->
+            if (clicks.isNotEmpty()) ui.safely(CLICK_WINDOW) {
+                val pending = chain.getArg(0) as? PendingIntent ?: return@safely
+                val match = take(pending) ?: return@safely
+                (chain.getArg(2) as? Bundle)?.putAll(match.options)
+            }
+            chain.proceed()
+        }
+    }
+
+    private fun prepare(entry: Any, row: View, window: Any?) {
+        val context = row.context
+        if (row.display?.displayId != Display.DEFAULT_DISPLAY ||
+            context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
+        ) return
+        if (window?.read("mCurrentState")?.read("shadeOrQsExpanded") != true) return
+        val sbn = entry.read("mSbn") as? StatusBarNotification ?: return
+        val intent = sbn.notification.contentIntent ?: return
+        if (!intent.isActivity || entry.call("isBubble") == true || !hasForegroundApp(context)) return
+        val target = intent.creatorPackage ?: return
+        val options = freeformOptions(ui.loader, context, target).toBundle()
+        clicks[entry] = Click(intent, options, SystemClock.elapsedRealtime())
     }
 
     private fun find(entry: Any?, intent: Any?): Click? {
@@ -78,23 +203,27 @@ internal class NotificationHooks(private val ui: UiRuntime) {
         return click.takeIf { it.intent == intent && SystemClock.elapsedRealtime() - it.time < 4000L }
     }
 
-    private fun prepare(chain: Chain) {
-        val adapter = chain.thisObject ?: return
-        val entry = adapter.read("entry") ?: return
-        clicks.remove(entry)
-        val row = chain.getArg(0) as? View ?: return
-        val context = row.context
-        if (row.display?.displayId != Display.DEFAULT_DISPLAY ||
-            context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
-        ) return
-        val window = adapter.read("notificationActivityStarter")?.read("mNotificationShadeWindowController")
-        if (window?.read("mCurrentState")?.read("shadeOrQsExpanded") != true) return
-        val sbn = entry.read("mSbn") as? StatusBarNotification ?: return
-        val intent = sbn.notification.contentIntent ?: return
-        if (!intent.isActivity || entry.call("isBubble") == true || !hasForegroundApp(context)) return
-        val target = intent.creatorPackage ?: return
-        val options = freeformOptions(ui.loader, context, target).toBundle()
-        clicks[entry] = Click(intent, options, SystemClock.elapsedRealtime())
+    private fun take(intent: PendingIntent): Click? {
+        val now = SystemClock.elapsedRealtime()
+        synchronized(clicks) {
+            var key: Any? = null
+            var found: Click? = null
+            for ((entry, click) in clicks) {
+                if (click.intent == intent && now - click.time < 4000L &&
+                    (found == null || click.time > found.time)
+                ) {
+                    key = entry
+                    found = click
+                }
+            }
+            if (key != null) clicks.remove(key)
+            return found
+        }
+    }
+
+    private fun restoreDismiss() {
+        val instance = dismiss?.get() ?: return
+        ui.safely { ui.invokeAny(instance, "updateShow", "updateAppearance\$1") }
     }
 
     @Suppress("DEPRECATION")
@@ -111,7 +240,10 @@ internal class NotificationHooks(private val ui: UiRuntime) {
         val pkg = chain.getArg(0) as? String ?: return chain.proceed()
         val intent = chain.getArg(1) as? PendingIntent ?: return chain.proceed()
         if (!intent.isActivity) return chain.proceed()
-        val manager = chain.thisObject?.read("notificationSettingsManager") ?: return chain.proceed()
+        val manager = chain.thisObject?.let { instance ->
+            runCatching { instance.read("notificationSettingsManager") }.getOrNull()
+                ?: runCatching { instance.read("mNotificationSettingsManager") }.getOrNull()
+        } ?: return chain.proceed()
         val field = if (manager.read("mDisableCloudData") == true) "mAllowNotificationSlideLocal" else "mAllowNotificationSlide"
         // Only extend this lookup. Stock split-screen, desktop-mode and pinned-window checks still run.
         synchronized(manager) {

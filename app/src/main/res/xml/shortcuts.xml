@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_station_shortcut"
+        android:shortcutId="station"
+        android:shortcutLongLabel="@string/station"
+        android:shortcutShortLabel="@string/station">
+        <intent
+            android:action="io.github.semuyi.hyperkit.action.OPEN_STATION"
+            android:targetClass="io.github.semuyi.hyperkit.ui.MainActivity"
+            android:targetPackage="io.github.semuyi.hyperkit" />
+    </shortcut>
+</shortcuts>

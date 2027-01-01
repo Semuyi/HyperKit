@@ -113,6 +113,48 @@ internal class UiRuntime(
             it.name == name && (count == null || it.parameterCount == count)
         }.apply { isAccessible = true }
 
+    /** Resolves a target if this ROM build provides it, without throwing for renamed or removed classes. */
+    fun methodOrNull(type: String, name: String, count: Int? = null): Method? {
+        val clazz = runCatching { loader.loadClass(type) }.getOrNull() ?: return null
+        return clazz.declaredMethods.firstOrNull {
+            it.name == name && (count == null || it.parameterCount == count)
+        }?.apply { isAccessible = true }
+    }
+
+    fun hookIfPresent(type: String, name: String, count: Int? = null, action: (Chain) -> Any?): Boolean {
+        val target = methodOrNull(type, name, count) ?: return false
+        hook(target, action)
+        return true
+    }
+
+    fun afterIfPresent(type: String, name: String, count: Int? = null, action: (Chain) -> Unit): Boolean {
+        val target = methodOrNull(type, name, count) ?: return false
+        after(target, action)
+        return true
+    }
+
+    /** Calls the first no-argument method that exists on [target]; returns false when none are present. */
+    fun invokeAny(target: Any, vararg names: String): Boolean {
+        for (name in names) {
+            var type: Class<*>? = target.javaClass
+            while (type != null) {
+                val method = type.declaredMethods.firstOrNull { it.name == name && it.parameterCount == 0 }
+                if (method != null) {
+                    method.isAccessible = true
+                    method.invoke(target)
+                    return true
+                }
+                type = type.superclass
+            }
+        }
+        return false
+    }
+
+    /** Reports a feature whose alternative ROM targets are all unavailable, once per install. */
+    fun missing(feature: String, vararg targets: String) {
+        android.util.Log.w("HyperKit", "Hook targets unavailable for $feature: ${targets.joinToString()}")
+    }
+
     fun spec(target: Method, action: (Chain) -> Any?): HookSpec {
         val key = "systemui.${target.declaringClass.name}.${target.name}.${target.parameterCount}"
         return HookSpec(key, target) { chain ->
@@ -124,6 +166,14 @@ internal class UiRuntime(
 
     fun hook(type: String, name: String, count: Int? = null, action: (Chain) -> Any?) {
         safely { hook(method(type, name, count), action) }
+    }
+
+    fun after(target: Method, action: (Chain) -> Unit) {
+        hook(target) { chain ->
+            val result = chain.proceed()
+            safely { action(chain) }
+            result
+        }
     }
 
     fun after(type: String, name: String, count: Int? = null, action: (Chain) -> Unit) {

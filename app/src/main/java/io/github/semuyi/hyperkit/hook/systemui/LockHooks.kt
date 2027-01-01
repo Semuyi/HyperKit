@@ -30,28 +30,47 @@ internal class LockHooks(private val ui: UiRuntime, private val bar: PhoneBar) {
     }
 
     fun install() {
-        ui.after(FACE, "onAttachedToWindow", 0) {
-            if (ui.on(HIDE_UNLOCK_HINT)) ui.safely(HIDE_UNLOCK_HINT) { watchHint(it.thisObject!!.read("mHintTV") as TextView) }
-        }
-        ui.after("$SB.KeyguardIndicationController", "setIndicationArea", 1) { chain ->
-            if (ui.on(HIDE_UNLOCK_HINT)) ui.safely(HIDE_UNLOCK_HINT) {
-                (chain.getArg(0) as View).childrenOfType(INDICATION).forEach { watchHint(it as TextView) }
+        if (!ui.afterIfPresent(FACE, "onAttachedToWindow", 0) {
+                if (ui.on(HIDE_UNLOCK_HINT)) ui.safely(HIDE_UNLOCK_HINT) { watchHint(it.thisObject!!.read("mHintTV") as TextView) }
             }
-        }
-        ui.after(NUM_STATE, "updateZenViewText", 0) {
-            if (ui.on(HIDE_ZEN)) ui.safely(HIDE_ZEN) { hideZenLabel(it.thisObject!!) }
-        }
+        ) ui.missing("face unlock hint", "$FACE#onAttachedToWindow/0")
+        if (!ui.afterIfPresent("$SB.KeyguardIndicationController", "setIndicationArea", 1) { chain ->
+                if (ui.on(HIDE_UNLOCK_HINT)) ui.safely(HIDE_UNLOCK_HINT) {
+                    (chain.getArg(0) as View).childrenOfType(INDICATION).forEach { watchHint(it as TextView) }
+                }
+            }
+        ) ui.missing("keyguard indication hint", "$SB.KeyguardIndicationController#setIndicationArea/1")
+        val zenTargets = mutableListOf<String>()
+        if (ui.afterIfPresent(NUM_STATE, "updateZenViewText", 0) {
+                if (ui.on(HIDE_ZEN)) ui.safely(HIDE_ZEN) { hideZenLabel(it.thisObject!!) }
+            }
+        ) zenTargets += "$NUM_STATE#updateZenViewText/0"
+        // HyperOS 3 shows the lock-screen DND warning in ZenModeView; hide only its title label.
+        if (ui.afterIfPresent(ZEN_VIEW, "loadContentViews", 1) {
+                val view = it.thisObject as? View
+                if (ui.on(HIDE_ZEN) && view != null) ui.safely(HIDE_ZEN) { hideZenView(view) }
+            }
+        ) zenTargets += "$ZEN_VIEW#loadContentViews/1"
+        if (ui.afterIfPresent(ZEN_VIEW, "resetContentText", 0) {
+                val view = it.thisObject as? View
+                if (ui.on(HIDE_ZEN) && view != null) ui.safely(HIDE_ZEN) { hideZenView(view) }
+            }
+        ) zenTargets += "$ZEN_VIEW#resetContentText/0"
+        if (zenTargets.isEmpty()) ui.missing("hide zen text", "$NUM_STATE#updateZenViewText/0", "$ZEN_VIEW#loadContentViews/1")
         ui.watch(HIDE_UNLOCK_HINT) {
             restoreHints()
             if (ui.on(HIDE_UNLOCK_HINT)) ui.windows().forEach { root ->
                 root.childrenOfType(INDICATION).forEach { watchHint(it as TextView) }
-                root.childrenOfType(FACE).forEach { watchHint(it.read("mHintTV") as TextView) }
+                root.childrenOfType(FACE).forEach { view ->
+                    (runCatching { view.read("mHintTV") }.getOrNull() as? TextView)?.let(::watchHint)
+                }
             }
         }
         ui.watch(HIDE_ZEN) {
             restoreZen()
             if (ui.on(HIDE_ZEN)) ui.windows().forEach { root ->
                 root.childrenOfType(NUM_STATE).forEach(::hideZenLabel)
+                root.childrenOfType(ZEN_VIEW).forEach(::hideZenView)
             }
         }
         bar.observe { observeTorchPanel() }
@@ -109,7 +128,15 @@ internal class LockHooks(private val ui: UiRuntime, private val bar: PhoneBar) {
     }
 
     private fun hideZenLabel(owner: Any) {
-        val label = owner.read("zenText") as? TextView ?: return
+        val label = runCatching { owner.read("zenText") }.getOrNull() as? TextView ?: return
+        hideZenText(label)
+    }
+
+    private fun hideZenView(view: View) {
+        (view.named("zen_title") as? TextView)?.let(::hideZenText)
+    }
+
+    private fun hideZenText(label: TextView) {
         if (label.visibility == View.VISIBLE) {
             zen[label] = label.visibility
             label.visibility = View.GONE
@@ -156,6 +183,7 @@ internal class LockHooks(private val ui: UiRuntime, private val bar: PhoneBar) {
         const val PANEL_OPEN = "mi_flashlight_is_flashlight_show"
         const val FACE = "com.miui.keyguard.biometrics.faceunlock.MiuiKeyguardFaceUnlockView"
         const val NUM_STATE = "com.miui.systemui.notification.view.NotificationNumStateView"
+        const val ZEN_VIEW = "$SB.notification.zen.ZenModeView"
         const val INDICATION = "$SB.phone.KeyguardIndicationTextView"
         val GUIDANCE = listOf("default_lockscreen_unlock_hint_text", "keyguard_unlock", "dismissible_keyguard_swipe")
     }

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="station">中转站</string>
+    <string name="station_summary">保存识屏识别的图片和文字，随时预览、分享、复制和导出</string>
+    <string name="station_action">中转站</string>
+    <string name="station_action_description">存入中转站</string>
+    <string name="station_saved_feedback">已存入中转站 · 查看</string>
+    <string name="station_save_failed">未能存入中转站</string>
+    <string name="station_open">打开中转站</string>
+    <string name="station_open_summary">查看已保存的图片和文字</string>
+
+    <string name="station_empty">中转站还是空的</string>
+    <string name="station_empty_hint">长按识别图片或文字后，点卡片上的「中转站」就能保存到这里</string>
+    <string name="station_tab_images">图片</string>
+    <string name="station_tab_texts">文字</string>
+    <plurals name="station_count">
+        <item quantity="other">%1$d 项</item>
+    </plurals>
+    <string name="station_retention_hint">最多保留 99 项，30 天后自动清理</string>
+    <string name="station_no_images">还没有保存的图片</string>
+    <string name="station_no_texts">还没有保存的文字</string>
+    <string name="station_image_missing">图片已失效</string>
+    <string name="station_image_desc">图片 %1$s</string>
+
+    <string name="station_preview">图片预览</string>
+    <string name="station_share">分享</string>
+    <string name="station_copy">复制</string>
+    <string name="station_export">导出到图库</string>
+    <string name="station_delete">删除</string>
+    <string name="station_clear">清空中转站</string>
+    <string name="station_close">关闭</string>
+
+    <string name="station_clear_confirm_title">清空中转站？</string>
+    <plurals name="station_clear_confirm_summary">
+        <item quantity="other">将删除全部 %1$d 项，且无法恢复</item>
+    </plurals>
+    <string name="station_clear_confirm_action">清空</string>
+    <string name="station_delete_confirm_title">删除这一项？</string>
+    <string name="station_delete_confirm_summary">删除后无法恢复</string>
+
+    <string name="station_copied">已复制到剪贴板</string>
+    <string name="station_copy_failed">复制失败</string>
+    <string name="station_share_failed">没有可用的分享应用</string>
+    <string name="station_export_done">已保存到系统图库</string>
+    <string name="station_export_failed">导出失败</string>
+</resources>

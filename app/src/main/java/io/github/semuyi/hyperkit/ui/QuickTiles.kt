@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.semuyi.hyperkit.R
 import io.github.semuyi.hyperkit.tiles.FiveGTile
+import io.github.semuyi.hyperkit.tiles.StationTile
 import io.github.semuyi.hyperkit.tiles.SunlightTile
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 
@@ -27,6 +28,11 @@ internal fun QuickTiles() {
             modifier = searchAnchor(R.string.tile_add_sunlight),
             title = stringResource(R.string.tile_add_sunlight),
             onClick = { context.addTile(SunlightTile::class.java, R.string.tile_sunlight, R.drawable.ic_tile_sunlight) },
+        )
+        ArrowPreference(
+            modifier = searchAnchor(R.string.tile_add_station),
+            title = stringResource(R.string.tile_add_station),
+            onClick = { context.addTile(StationTile::class.java, R.string.station, R.drawable.ic_tile_station) },
         )
     }
 }

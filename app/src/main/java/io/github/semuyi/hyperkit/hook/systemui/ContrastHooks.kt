@@ -11,9 +11,9 @@ import java.util.function.Consumer
 
 /** Use the ROM's composition sampler. Only two median brightness values leave the compositor. */
 internal class ContrastHooks(private val ui: UiRuntime, private val bar: PhoneBar) {
-    private val listenerType by lazy { ui.loader.loadClass("com.miui.systemui.plugin.view.PluginCompositionSamplingListener") }
-    private val intensity by lazy { ui.method(DISPATCHER, "applyDarkIntensity", 1) }
-    private val areas by lazy { ui.method(DISPATCHER, "setIconsDarkArea", 1) }
+    private val listenerType by lazy { runCatching { ui.loader.loadClass("com.miui.systemui.plugin.view.PluginCompositionSamplingListener") }.getOrNull() }
+    private val intensity by lazy { ui.methodOrNull(DISPATCHER, "applyDarkIntensity", 1) }
+    private val areas by lazy { ui.methodOrNull(DISPATCHER, "setIconsDarkArea", 1) }
     private val samplers = mutableListOf<Any>()
     private var host: View? = null
     private var dispatcher: Any? = null
@@ -33,18 +33,28 @@ internal class ContrastHooks(private val ui: UiRuntime, private val bar: PhoneBa
     private val update = Runnable { ui.safely { sample() } }
 
     fun install() {
-        ui.hook(intensity) { chain ->
-            if (updating || dispatcher == null || dispatcher !== chain.thisObject) return@hook chain.proceed()
-            stockIntensity = chain.getArg(0) as Float
-            if (ready) chain.proceed(arrayOf(tint())) else chain.proceed()
-        }
-        ui.hook(areas) { chain ->
-            if (updating || dispatcher == null || dispatcher !== chain.thisObject) return@hook chain.proceed()
-            stockAreas = copyAreas(chain.getArg(0))
-            if (ready) chain.proceed(arrayOf(tintAreas())) else chain.proceed()
+        val intensityMethod = intensity
+        val areasMethod = areas
+        if (intensityMethod == null || areasMethod == null) {
+            ui.missing(
+                "adaptive status bar contrast",
+                "$DISPATCHER#applyDarkIntensity/1",
+                "$DISPATCHER#setIconsDarkArea/1",
+            )
+        } else {
+            ui.hook(intensityMethod) { chain ->
+                if (updating || dispatcher == null || dispatcher !== chain.thisObject) return@hook chain.proceed()
+                stockIntensity = chain.getArg(0) as Float
+                if (ready) chain.proceed(arrayOf(tint())) else chain.proceed()
+            }
+            ui.hook(areasMethod) { chain ->
+                if (updating || dispatcher == null || dispatcher !== chain.thisObject) return@hook chain.proceed()
+                stockAreas = copyAreas(chain.getArg(0))
+                if (ready) chain.proceed(arrayOf(tintAreas())) else chain.proceed()
+            }
         }
         bar.observe { if (ui.on(CONTRAST)) bind(it) }
-        ui.after(BAR, "setDarkIconDispatcher", 1) { if (ui.on(CONTRAST)) schedule() }
+        ui.afterIfPresent(BAR, "setDarkIconDispatcher", 1) { if (ui.on(CONTRAST)) schedule() }
         ui.watch(CONTRAST) { bind(bar.view?.takeIf { ui.on(CONTRAST) }) }
         ui.onDispose { bind(null) }
     }
@@ -77,15 +87,20 @@ internal class ContrastHooks(private val ui: UiRuntime, private val bar: PhoneBa
     private fun sample() {
         val view = host ?: return
         if (!ui.on(CONTRAST) || !view.isAttachedToWindow || view.display?.state != Display.STATE_ON) return stop()
-        val dark = view.read("mDarkIconDispatcher") ?: return stop()
+        val dark = dispatcherOf(view) ?: return stop()
+        val type = listenerType ?: run {
+            ui.missing("adaptive status bar contrast", "com.miui.systemui.plugin.view.PluginCompositionSamplingListener")
+            stop()
+            return
+        }
         val bounds = Rect()
         if (!view.getGlobalVisibleRect(bounds) || bounds.width() < 8) return stop()
         if (dispatcher === dark && bounds == region) return
         stop()
         val surface = view.rootView.call("getViewRootImpl")?.call("getSurfaceControl") as? SurfaceControl ?: return
         if (!surface.isValid) return
-        val ctor = listenerType.getConstructor(Executor::class.java, Consumer::class.java)
-        val register = listenerType.getMethod("register", listenerType, Int::class.javaPrimitiveType,
+        val ctor = type.getConstructor(Executor::class.java, Consumer::class.java)
+        val register = type.getMethod("register", type, Int::class.javaPrimitiveType,
             SurfaceControl::class.java, Rect::class.java)
         stockAreas = copyAreas(dark.read("mTintAreas"))
         stockIntensity = dark.read("mDarkIntensity") as Float
@@ -126,12 +141,20 @@ internal class ContrastHooks(private val ui: UiRuntime, private val bar: PhoneBa
         return arrayListOf(half)
     }
 
+    private fun dispatcherOf(view: View): Any? {
+        (runCatching { view.read("mDarkIconDispatcher") }.getOrNull())?.let { return it }
+        val manager = runCatching { view.read("mDarkIconManager") }.getOrNull() ?: return null
+        return runCatching { manager.read("mDarkIconDispatcher") }.getOrNull()
+    }
+
     private fun apply(bounds: ArrayList<Rect>, value: Float) {
         val current = dispatcher ?: return
+        val areasMethod = areas ?: return
+        val intensityMethod = intensity ?: return
         updating = true
         try {
-            areas.invoke(current, bounds)
-            intensity.invoke(current, value)
+            areasMethod.invoke(current, bounds)
+            intensityMethod.invoke(current, value)
         } finally {
             updating = false
         }
@@ -141,7 +164,9 @@ internal class ContrastHooks(private val ui: UiRuntime, private val bar: PhoneBa
         ui.main.removeCallbacks(update)
         generation++
         for (listener in samplers) {
-            ui.safely { listenerType.getMethod("unregister", listenerType).invoke(null, listener) }
+            listenerType?.let { type ->
+                ui.safely { type.getMethod("unregister", type).invoke(null, listener) }
+            }
             ui.safely { listener.call("destroy") }
         }
         samplers.clear()

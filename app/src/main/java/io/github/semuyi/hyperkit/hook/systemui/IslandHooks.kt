@@ -41,19 +41,31 @@ internal class IslandHooks(private val ui: UiRuntime, private val bar: PhoneBar,
     private val refresh = Runnable { ui.safely { refreshActive() } }
 
     fun install() {
-        ui.after(LISTENER, "onEntryAdded", 1, ::onEntry)
-        ui.after(LISTENER, "onEntryUpdated", 2, ::onEntry)
-        ui.after(LISTENER, "onEntryRemoved", 2) { chain ->
-            if (shown.isNotEmpty()) dismiss(chain.getArg(0)!!.read("key") as String)
+        val listener = LISTENERS.firstOrNull { ui.methodOrNull(it, "onEntryAdded", 1) != null }
+        if (listener == null) {
+            ui.missing("island notifications", *LISTENERS.map { "$it#onEntryAdded/1" }.toTypedArray())
+        } else {
+            ui.after(listener, "onEntryAdded", 1, ::onEntry)
+            ui.afterIfPresent(listener, "onEntryUpdated", 2, ::onEntry)
+            ui.afterIfPresent(listener, "onEntryRemoved", 2) { chain ->
+                if (shown.isNotEmpty()) {
+                    val entry = chain.getArg(0) ?: return@afterIfPresent
+                    val key = runCatching { entry.read("key") as? String }.getOrNull()
+                        ?: runCatching { entry.read("mKey") as? String }.getOrNull() ?: return@afterIfPresent
+                    dismiss(key)
+                }
+            }
         }
         // Focus templates are inflated asynchronously. Refresh from the current collection
         // after the ROM accepts a template, even when inflation outlasts the fallback delay.
-        ui.after("$NOTIF.focus.FocusCoordinator\$\$ExternalSyntheticLambda1", "onFocusInflationFinished", 1) {
-            if (ui.on(ISLAND_APPS)) {
-                ui.main.removeCallbacks(refresh)
-                ui.main.post(refresh)
+        val inflation = "$NOTIF.focus.FocusCoordinator\$\$ExternalSyntheticLambda1"
+        if (!ui.afterIfPresent(inflation, "onFocusInflationFinished", 1) {
+                if (ui.on(ISLAND_APPS)) {
+                    ui.main.removeCallbacks(refresh)
+                    ui.main.post(refresh)
+                }
             }
-        }
+        ) ui.missing("focus inflation refresh", "$inflation#onFocusInflationFinished/1")
         plugin.hook("miui.systemui.dynamicisland.window.content.DynamicIslandContentView", "onIslandClick", 0) { chain ->
             if (ui.on(ISLAND_FEEDBACK)) ui.safely(ISLAND_FEEDBACK) {
                 val view = chain.thisObject as View
@@ -213,7 +225,10 @@ internal class IslandHooks(private val ui: UiRuntime, private val bar: PhoneBar,
 
     private class Card(val identifier: String, val content: Any, val percent: Int?, val intent: android.app.PendingIntent?)
     private companion object {
-        const val LISTENER = "$NOTIF.focus.FocusCoordinator\$4"
+        val LISTENERS = listOf(
+            "$NOTIF.focus.FocusCoordinator\$4",
+            "$NOTIF.focus.FocusCoordinator\$3",
+        )
         const val ISLAND = "$UI.plugins.miui.dynamicisland"
         const val ICON = "miui.focus.pic_hyperkit"
     }
